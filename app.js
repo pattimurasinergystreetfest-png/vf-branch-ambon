@@ -75,49 +75,50 @@
   }
 
   // ---------- Trend (line, MTD vs M1, target pace)
+  // One point per month: the latest snapshot whose redeem date falls in that month.
+  function monthSnaps() { const by = new Map(); for (const s of H) by.set((s.red || s.inj).slice(0, 7), s); return [...by].map(([k, s]) => ({ k, s })); }
   function series(m, scope) {
-    return H.map(s => { const r = row(scope, s); const t = trip(r, m); const iso = s[m.date] || s.red;
-      const [y, mo, d] = iso.split('-').map(Number); const dim = new Date(y, mo, 0).getDate();
-      return { iso, lab: dlab(iso), mtd: t.mtd, m1: t.m1, pace: t.tgt != null ? t.tgt * d / dim : null, mom: t.mom, ach: t.ach, pen: pen(r), ost: r.outlet_st, pjp: r.pjp }; });
+    return monthSnaps().map(({ k, s }) => { const r = row(scope, s); const t = trip(r, m); const end = s[m.date] || s.red;
+      const [y, mo, d] = end.split('-').map(Number); const dim = new Date(y, mo, 0).getDate();
+      return { iso: k, lab: MON[mo - 1], end, endLab: dlab(end), partial: d < dim - 1, mtd: t.mtd, m1: t.m1, tgt: t.tgt, mom: t.mom, ach: t.ach, pen: pen(r), ost: r.outlet_st, pjp: r.pjp }; });
   }
   function trend() {
     const m = M(), P = series(m, S.scope), r = row(S.scope), t = trip(r, m);
-    $('#trendTitle').textContent = `${m.l} — ${scopeName(S.scope)}`;
-    $('#trio').innerHTML = `<div><small>MTD</small><b>${val(m, t.mtd)}</b></div><div><small>M1 (bulan lalu)</small><b>${val(m, t.m1)}</b><em class="${cl(t.mom)}">MoM ${sp(t.mom)}</em></div>` +
-      (t.tgt != null ? `<div><small>Target bulan</small><b>${val(m, t.tgt)}</b><em class="${achC(t.ach)}">Ach ${pc(t.ach)}</em></div>` : '');
-    const el = $('#trendChart'); const { svg, w, h } = svgIn(el, 300); const mg = { t: 26, r: 24, b: 30, l: 56 };
-    const x = d3.scalePoint().domain(P.map(p => p.iso)).range([mg.l + 30, w - mg.r - 30]).padding(P.length < 3 ? 0.4 : 0.1);
-    const mx = d3.max(P, p => Math.max(p.mtd || 0, p.m1 || 0, p.pace || 0)) || 1;
-    const y = d3.scaleLinear().domain([0, mx * 1.18]).nice().range([h - mg.b, mg.t]);
+    const yr = P.length ? P[P.length - 1].iso.slice(0, 4) : '';
+    $('#trendTitle').textContent = `${m.l} per bulan ${yr} — ${scopeName(S.scope)}`;
+    $('#trio').innerHTML = `<div><small>MTD bulan ini</small><b>${val(m, t.mtd)}</b></div><div><small>M1 (periode sama bulan lalu)</small><b>${val(m, t.m1)}</b><em class="${cl(t.mom)}">MoM ${sp(t.mom)}</em></div>` +
+      (t.tgt != null ? `<div><small>Target bulan ini</small><b>${val(m, t.tgt)}</b><em class="${achC(t.ach)}">Ach ${pc(t.ach)}</em></div>` : '') +
+      (m.k !== 'st' ? `<div><small>Total ${yr} (YTD)</small><b>${val(m, d3.sum(P, p => p.mtd || 0))}</b></div>` : '');
+    const el = $('#trendChart'); const { svg, w, h } = svgIn(el, 300); const mg = { t: 30, r: 20, b: 30, l: 56 };
+    const x = d3.scalePoint().domain(P.map(p => p.iso)).range([mg.l + 14, w - mg.r - 14]).padding(0.2);
+    const mx = d3.max(P, p => Math.max(p.mtd || 0, p.tgt || 0, p.m1 || 0)) || 1;
+    const y = d3.scaleLinear().domain([0, mx * 1.15]).nice().range([h - mg.b, mg.t]);
     svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mg.l).attr('x2', w - mg.r).attr('y1', y).attr('y2', y).attr('stroke', '#f0f0f2');
-    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mg.l - 8).attr('y', d => y(d) + 3).attr('text-anchor', 'end').attr('font-size', 10).attr('fill', '#8a8a92').text(d => m.u === 'rev' ? sh(d) : sh(d));
-    svg.append('g').selectAll('text').data(P).join('text').attr('x', p => x(p.iso)).attr('y', h - 10).attr('text-anchor', 'middle').attr('font-size', 10.5).attr('fill', '#55555c').text(p => p.lab);
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mg.l - 8).attr('y', d => y(d) + 3).attr('text-anchor', 'end').attr('font-size', 10).attr('fill', '#8a8a92').text(d => sh(d));
+    svg.append('g').selectAll('text').data(P).join('text').attr('x', p => x(p.iso)).attr('y', h - 10).attr('text-anchor', 'middle').attr('font-size', 10.5).attr('fill', '#55555c').text(p => p.lab + (p.partial ? '*' : ''));
     const line = (f) => d3.line().x(p => x(p.iso)).y(p => y(f(p))).defined(p => f(p) != null);
-    const draw = (f, color, dash, lw, labels, above) => {
-      const path = svg.append('path').datum(P).attr('fill', 'none').attr('stroke', color).attr('stroke-width', lw).attr('stroke-dasharray', dash || null).attr('d', line(f));
-      if (!reduced && !dash) { const L = path.node().getTotalLength(); path.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(800).attr('stroke-dashoffset', 0); }
-      svg.append('g').selectAll('circle').data(P.filter(p => f(p) != null)).join('circle').attr('cx', p => x(p.iso)).attr('cy', p => y(f(p))).attr('r', dash ? 0 : 4).attr('fill', '#fff').attr('stroke', color).attr('stroke-width', 2);
-      if (labels) svg.append('g').selectAll('text').data(P.filter(p => f(p) != null)).join('text').attr('x', p => x(p.iso)).attr('y', p => y(f(p)) + (above ? -10 : 16)).attr('text-anchor', 'middle').attr('font-size', 10.5).attr('font-weight', 700).attr('fill', color).text(p => sh(f(p)));
-    };
-    if (P.some(p => p.pace != null)) draw(p => p.pace, RED, '5 4', 1.5, false);
-    draw(p => p.m1, GREY, null, 2, true, false);
-    // area under MTD
-    svg.insert('path', ':first-child').datum(P).attr('fill', 'rgba(228,0,43,.07)').attr('d', d3.area().x(p => x(p.iso)).y0(y(0)).y1(p => y(p.mtd || 0)));
-    draw(p => p.mtd, RED, null, 2.6, true, true);
-    // legend
+    const hasT = P.some(p => p.tgt != null);
+    if (hasT) svg.append('path').datum(P).attr('fill', 'none').attr('stroke', RED_D).attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4').attr('opacity', .7).attr('d', line(p => p.tgt));
+    svg.append('path').datum(P).attr('fill', 'none').attr('stroke', GREY).attr('stroke-width', 1.6).attr('d', line(p => p.m1));
+    svg.insert('path', ':first-child').datum(P.filter(p => p.mtd != null)).attr('fill', 'rgba(228,0,43,.07)').attr('d', d3.area().x(p => x(p.iso)).y0(y(0)).y1(p => y(p.mtd)));
+    const path = svg.append('path').datum(P).attr('fill', 'none').attr('stroke', RED).attr('stroke-width', 2.6).attr('d', line(p => p.mtd));
+    if (!reduced) { const L = path.node().getTotalLength(); path.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(900).attr('stroke-dashoffset', 0); }
+    const Q = P.filter(p => p.mtd != null);
+    svg.append('g').selectAll('circle').data(Q).join('circle').attr('cx', p => x(p.iso)).attr('cy', p => y(p.mtd)).attr('r', 4).attr('fill', p => p.partial ? '#fff' : RED).attr('stroke', RED).attr('stroke-width', 2);
+    svg.append('g').selectAll('text').data(Q).join('text').attr('x', p => x(p.iso)).attr('y', p => y(p.mtd) - 10).attr('text-anchor', 'middle').attr('font-size', 10).attr('font-weight', 700).attr('fill', RED_D).text(p => sh(p.mtd));
     const lg = svg.append('g').attr('transform', `translate(${mg.l},10)`).attr('font-size', 10.5).attr('fill', '#55555c');
-    [['MTD', RED, null], ['M1 (bulan lalu)', GREY, null], ['Laju target', RED, '5 4']].filter((l, i) => i < 2 || P.some(p => p.pace != null)).forEach((l, i) => {
-      const g = lg.append('g').attr('transform', `translate(${i * 110},0)`); g.append('line').attr('x2', 16).attr('stroke', l[1]).attr('stroke-width', 2.4).attr('stroke-dasharray', l[2]); g.append('text').attr('x', 21).attr('y', 3.5).text(l[0]); });
-    svg.append('g').selectAll('rect').data(P).join('rect').attr('x', p => x(p.iso) - 30).attr('width', 60).attr('y', mg.t).attr('height', h - mg.t - mg.b).attr('fill', 'transparent')
-      .on('mousemove', (ev, p) => showTip(ev, `<div>${p.lab}</div>MTD: <b>${val(m, p.mtd)}</b><br>M1: ${val(m, p.m1)} · MoM <span class="${cl(p.mom)}">${sp(p.mom)}</span>${p.pace != null ? `<br>Laju target: ${val(m, p.pace)} · Ach bln ${pc(p.ach)}` : ''}`)).on('mouseleave', hideTip);
-    if (P.length < 3 && w > 620) svg.append('text').attr('x', w - mg.r).attr('y', 13).attr('text-anchor', 'end').attr('font-size', 9.5).attr('fill', '#9a9aa2').text('Titik bertambah di setiap update data');
+    [['MTD akhir bulan', RED, null], ['M1 (periode sama bln lalu)', GREY, null], ['Target bulan', RED_D, '5 4']].filter((l, i) => i < 2 || hasT).forEach((l, i) => {
+      const g = lg.append('g').attr('transform', `translate(${[0, 112, 282][i]},0)`); g.append('line').attr('x2', 16).attr('stroke', l[1]).attr('stroke-width', 2.4).attr('stroke-dasharray', l[2]); g.append('text').attr('x', 21).attr('y', 3.5).text(l[0]); });
+    const bw = P.length > 1 ? x(P[1].iso) - x(P[0].iso) : 60;
+    svg.append('g').selectAll('rect').data(P).join('rect').attr('x', p => x(p.iso) - bw / 2).attr('width', bw).attr('y', mg.t).attr('height', h - mg.t - mg.b).attr('fill', 'transparent')
+      .on('mousemove', (ev, p) => showTip(ev, `<div>${p.lab} ${p.iso.slice(0, 4)}${p.partial ? ' (data s.d. ' + p.endLab + ')' : ''}</div>MTD: <b>${val(m, p.mtd)}</b><br>M1: ${val(m, p.m1)} · MoM <span class="${cl(p.mom)}">${sp(p.mom)}</span>${p.tgt != null ? `<br>Target: ${val(m, p.tgt)} · Ach ${pc(p.ach)}` : ''}`)).on('mouseleave', hideTip);
   }
 
   // ---------- MoM mini line
   function mom() {
     const m = M(), P = series(m, S.scope), last = P[P.length - 1] || {};
     $('#momBig').innerHTML = `<span class="${cl(last.mom)}">${sp(last.mom)}</span>`;
-    $('#momSub').textContent = `${m.l} MTD vs periode sama bulan lalu`;
+    $('#momSub').textContent = `${m.l} bulan ini vs periode sama bulan lalu · garis = MoM tiap bulan`;
     const el = $('#momChart'); const { svg, w, h } = svgIn(el, 110); const mg = { t: 18, r: 22, b: 20, l: 22 };
     const x = d3.scalePoint().domain(P.map(p => p.iso)).range([mg.l, w - mg.r]).padding(0.3);
     const ext = d3.extent(P.map(p => p.mom).concat([0]).filter(v => v != null)); const pad = Math.max(0.05, (ext[1] - ext[0]) * 0.25);
@@ -126,7 +127,7 @@
     svg.append('path').datum(P.filter(p => p.mom != null)).attr('fill', 'none').attr('stroke', RED).attr('stroke-width', 2).attr('d', d3.line().x(p => x(p.iso)).y(p => y(p.mom)));
     const g = svg.append('g').selectAll('g').data(P.filter(p => p.mom != null)).join('g').attr('transform', p => `translate(${x(p.iso)},${y(p.mom)})`);
     g.append('circle').attr('r', 3.5).attr('fill', p => p.mom >= 0 ? OK : BAD);
-    g.append('text').attr('y', p => p.mom >= 0 ? -8 : 14).attr('text-anchor', 'middle').attr('font-size', 10).attr('font-weight', 700).attr('fill', p => p.mom >= 0 ? OK : BAD).text(p => pc(p.mom));
+    g.append('text').attr('y', p => p.mom >= 0 ? -8 : 14).attr('text-anchor', 'middle').attr('font-size', P.length > 8 ? 8.5 : 10).attr('font-weight', 700).attr('fill', p => p.mom >= 0 ? OK : BAD).text(p => P.length > 8 ? Math.round(p.mom * 100) + '%' : pc(p.mom));
     svg.append('g').selectAll('text').data(P).join('text').attr('x', p => x(p.iso)).attr('y', h - 4).attr('text-anchor', 'middle').attr('font-size', 9.5).attr('fill', '#8a8a92').text(p => p.lab);
   }
 
@@ -151,10 +152,10 @@
 
   // ---------- Penetration area
   function penetration() {
-    const P = series(METRICS[4], S.scope), r = row(S.scope);
+    const P = series(METRICS[4], S.scope).filter(p => p.pen != null), r = row(S.scope);
     $('#penScope').textContent = scopeName(S.scope);
     const t1 = P.length > 1 ? P[P.length - 1].pen - P[P.length - 2].pen : null;
-    $('#penTrio').innerHTML = `<div><small>Penetrasi</small><b>${pc(pen(r))}</b>${t1 != null ? `<em class="${cl(t1)}">${t1 >= 0 ? '+' : ''}${(t1 * 100).toFixed(1).replace('.', ',')} poin vs update lalu</em>` : ''}</div><div><small>Outlet ST</small><b>${n0(r.outlet_st)}</b></div><div><small>Outlet PJP</small><b>${n0(r.pjp)}</b></div>`;
+    $('#penTrio').innerHTML = `<div><small>Penetrasi</small><b>${pc(pen(r))}</b>${t1 != null ? `<em class="${cl(t1)}">${t1 >= 0 ? '+' : ''}${(t1 * 100).toFixed(1).replace('.', ',')} poin vs bulan lalu</em>` : ''}</div><div><small>Outlet ST</small><b>${n0(r.outlet_st)}</b></div><div><small>Outlet PJP</small><b>${n0(r.pjp)}</b></div>`;
     const el = $('#penChart'); const { svg, w, h } = svgIn(el, 170); const mg = { t: 22, r: 26, b: 22, l: 40 };
     const x = d3.scalePoint().domain(P.map(p => p.iso)).range([mg.l, w - mg.r]).padding(0.25);
     const y = d3.scaleLinear().domain([0, Math.max(0.5, (d3.max(P, p => p.pen) || 0) * 1.3)]).nice().range([h - mg.b, mg.t]);
@@ -211,13 +212,14 @@
 
   // ---------- Total table (rows = metrics, columns = snapshots)
   function totals() {
-    $('#totTitle').textContent = `Total — ${scopeName(S.scope)}`;
-    const cols = H.map(s => ({ s, lab: dlab(s.red) }));
+    $('#totTitle').textContent = `Total per bulan — ${scopeName(S.scope)}`;
+    const cols = monthSnaps().map(({ k, s }) => { const e = s.red || s.inj; const [y, mo, d] = e.split('-').map(Number); return { s, lab: MON[mo - 1] + (d < new Date(y, mo, 0).getDate() - 1 ? '*' : '') }; });
     const r = row(S.scope);
-    const rowsDef = METRICS.map(m => ({ l: m.l, m, get: (rr) => trip(rr, m).mtd, fmt: (v) => val(m, v), cur: trip(r, m) }))
+    const rowsDef = METRICS.map(m => ({ l: m.l, m, ytd: true, get: (rr) => trip(rr, m).mtd, fmt: (v) => val(m, v), cur: trip(r, m) }))
       .concat([{ l: 'Outlet ST', get: rr => rr.outlet_st, fmt: n0, cur: { m1: null, tgt: null } }, { l: 'Penetrasi ST', get: pen, fmt: pc, cur: { m1: null, tgt: null } }]);
-    $('#totTable').innerHTML = `<thead><tr><th class="l">Metrik</th>${cols.map(c => `<th>${c.lab}</th>`).join('')}<th>M1</th><th>Target</th><th>%Ach</th><th>MoM</th></tr></thead><tbody>` +
-      rowsDef.map(d => `<tr${d.m && d.m.k === S.metric ? ' class="tot"' : ''}><td class="l">${d.l}</td>${cols.map((c, i) => `<td class="${i === cols.length - 1 ? 'hl' : ''}">${d.fmt(d.get(row(S.scope, c.s)))}</td>`).join('')}<td>${d.cur.m1 != null ? d.fmt(d.cur.m1) : '–'}</td><td>${d.cur.tgt != null ? d.fmt(d.cur.tgt) : '–'}</td><td class="${achC(d.cur.ach)}">${pc(d.cur.ach)}</td><td class="${cl(d.cur.mom)}">${sp(d.cur.mom)}</td></tr>`).join('') + '</tbody>';
+    $('#totTable').innerHTML = `<thead><tr><th class="l">Metrik</th>${cols.map(c => `<th>${c.lab}</th>`).join('')}<th>YTD</th><th>Target bln ini</th><th>%Ach</th><th>MoM</th></tr></thead><tbody>` +
+      rowsDef.map(d => { const vals = cols.map(c => d.get(row(S.scope, c.s)));
+        return `<tr${d.m && d.m.k === S.metric ? ' class="tot"' : ''}><td class="l">${d.l}</td>${vals.map((v, i) => `<td class="${i === cols.length - 1 ? 'hl' : ''}">${v == null ? '–' : d.fmt(v)}</td>`).join('')}<td class="hl">${d.ytd ? d.fmt(d3.sum(vals, v => v || 0)) : '–'}</td><td>${d.cur.tgt != null ? d.fmt(d.cur.tgt) : '–'}</td><td class="${achC(d.cur.ach)}">${pc(d.cur.ach)}</td><td class="${cl(d.cur.mom)}">${sp(d.cur.mom)}</td></tr>`; }).join('') + '</tbody>';
   }
 
   // ---------- Products (actual vs target)

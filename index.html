@@ -95,7 +95,7 @@ details{font-size:11px;color:var(--mut)} details summary{cursor:pointer}
   <div class="main">
     <div class="panel">
       <p class="ttl" id="trendTitle">—</p>
-      <p class="sub">MTD di setiap tanggal update vs M1 (periode sama bulan lalu) · garis putus-putus merah = laju target</p>
+      <p class="sub">Posisi akhir tiap bulan (bulan berjalan = MTD terakhir) · * = data bulan itu belum sampai akhir bulan</p>
       <div class="trio" id="trio"></div>
       <div class="chart" id="trendChart" style="height:300px"></div>
     </div>
@@ -113,7 +113,7 @@ details{font-size:11px;color:var(--mut)} details summary{cursor:pointer}
       </div>
       <div class="panel wide">
         <p class="ttl">Penetrasi Outlet ST — <span id="penScope">—</span></p>
-        <p class="sub">% outlet PJP yang ada sell-through voucher fisik (ST MTD &gt; 0) di setiap tanggal update</p>
+        <p class="sub">% outlet PJP yang ada sell-through voucher fisik, akhir tiap bulan (data outlet tersedia mulai Agustus)</p>
         <div class="trio" id="penTrio"></div>
         <div class="chart" id="penChart" style="height:170px"></div>
       </div>
@@ -137,7 +137,7 @@ details{font-size:11px;color:var(--mut)} details summary{cursor:pointer}
   <div class="panel">
     <div class="sec-h"><p class="ttl" id="totTitle">Total</p></div>
     <div class="tw"><table id="totTable"></table></div>
-    <p class="note">Kolom tanggal = posisi MTD pada tanggal update tersebut. Riwayat bertambah setiap kali data baru diupload.</p>
+    <p class="note">Kolom bulan = posisi akhir bulan dari file monitoring bulan itu. * = data belum sampai akhir bulan (Jan s.d. 28, Agu s.d. 26, Des = bulan berjalan). Inject Mar–Jun memakai kolom DATA (tanpa voice). Target Jan–Okt dari sheet "Summary VF", Nov–Des dari "Summary VF (New Target Redeem)". YTD = jumlah posisi akhir tiap bulan.</p>
   </div>
 
   <div class="grid2">
