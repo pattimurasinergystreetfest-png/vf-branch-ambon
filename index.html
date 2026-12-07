@@ -59,6 +59,20 @@ body .vfa details{background:#fff;border-radius:14px;padding:12px 16px;border:1p
 @media (max-width:560px){body .vfa header{padding:22px 18px}body .vfa #filter{border-radius:16px;padding:8px}body .vfa > section,body .vfa .grid2 > section{padding:14px}}
 #dash-root{max-width:1280px;margin:0 auto;padding:24px 20px 40px}
 .vfa-foot{color:var(--color-fg-muted);font:12px var(--font-anthropic-sans);margin-top:28px}
+.vfa .gauges-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.vfa .gauge{background:linear-gradient(180deg,#fff,#fff7f8);border:1px solid #f3e3e6;border-radius:16px;padding:12px 10px 14px;text-align:center}
+.vfa .gauge svg{width:100%;max-width:210px;display:block;margin:0 auto}
+.vfa .gauge-cap b{display:block;font-size:13px;color:var(--tred-dd)}
+.vfa .gauge-cap span{display:block;font-size:11.5px;color:var(--color-fg-muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.vfa svg text.g-val{font-size:24px;font-weight:700;fill:#1d1d1f}
+.vfa svg text.g-sub{font-size:11px;fill:#6e6e73}
+.vfa svg text.g-lbl{font-size:11px;font-weight:600;fill:#1d1d1f}
+.vfa svg text.g-mom{font-size:11px;font-weight:700}
+.vfa svg text.g-axis{font-size:11px;fill:#6e6e73}
+.vfa svg text.g-q{font-size:10.5px;fill:#a8a8ae;font-style:italic}
+.vfa svg .g-ax text{font-size:11px;fill:#6e6e73}
+.vfa svg .g-ax path,.vfa svg .g-ax line{stroke:#e3e3e8}
+.vfa .chart.tall{min-height:340px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="data.js"></script>
@@ -148,6 +162,29 @@ body .vfa details{background:#fff;border-radius:14px;padding:12px 16px;border:1p
   <section id="kpi">
     <div class="kpis" data-draw="kpis" data-source="clusters"></div>
   </section>
+  <section id="gauges">
+    <h2>Pencapaian terhadap target</h2>
+    <p class="hint">Persentase MTD terhadap target bulanan · hijau ≥100%, oranye ≥70%, merah &lt;70%</p>
+    <div data-draw="gauges" style="min-height:170px"></div>
+  </section>
+  <div class="grid2">
+    <section id="m1mtd">
+      <h2>Bulan lalu vs bulan ini per cluster</h2>
+      <div class="bar" style="margin-bottom:var(--cds-gap-sm)">
+        <div class="seg" id="m1Seg" role="group" aria-label="Inject atau Redeem">
+          <button type="button" data-k="Redeem" aria-pressed="true">Redeem</button>
+          <button type="button" data-k="Inject" aria-pressed="false">Inject</button>
+        </div>
+      </div>
+      <div class="legend"><span><i style="background:#d6d6dc"></i>M1 (periode sama bulan lalu)</span><span><i style="background:#E4002B"></i>MTD</span></div>
+      <div class="chart" data-draw="m1mtdChart" style="min-height:250px"></div>
+    </section>
+    <section id="stockdonut">
+      <h2>Komposisi stok outlet PJP</h2>
+      <p class="hint">Sebaran outlet menurut jumlah stok voucher fisik</p>
+      <div class="chart" data-draw="stockDonut" style="min-height:250px"></div>
+    </section>
+  </div>
   <section id="cluster-table">
     <h2>Perbandingan cluster</h2>
     <p class="hint">%Ach terhadap target bulanan baru · MoM = MTD vs M1 periode sama</p>
@@ -191,7 +228,8 @@ body .vfa details{background:#fff;border-radius:14px;padding:12px 16px;border:1p
   <div class="grid2">
     <section id="kab">
       <h2>Redeem per kabupaten</h2>
-      <p class="hint">Data redeem per <span data-draw="redDate">—</span></p>
+      <p class="hint">Data redeem per <span data-draw="redDate">—</span> · garis gelap = M1</p>
+      <div class="chart" data-draw="kabChart" style="min-height:120px"></div>
       <div class="tw">
         <table data-source="kabupaten" data-row-key="kabupaten">
           <thead><tr>
@@ -213,6 +251,12 @@ body .vfa details{background:#fff;border-radius:14px;padding:12px 16px;border:1p
     <p class="hint">Jumlah outlet PJP per kategori stok (pcs)</p>
     <div class="legend" data-draw="stockLegend"></div>
     <div class="chart" style="min-height:160px" data-draw="stockChart" data-source="stock"></div>
+  </section>
+  <section id="sfmap">
+    <h2>Peta SF: jangkauan outlet vs pertumbuhan</h2>
+    <p class="hint">Setiap titik = 1 SF. Kanan = lebih banyak outlet PJP yang ada ST; atas = ST tumbuh dibanding bulan lalu.</p>
+    <div class="legend" data-draw="sfLegend"></div>
+    <div class="chart tall" data-draw="sfScatter"></div>
   </section>
   <section id="sf">
     <h2>Performa per SF</h2>
@@ -464,6 +508,7 @@ dash.draw('stockChart', (el) => {
   });
 });
 </script>
+<script src="charts.js"></script>
 <p class="vfa-foot">Sumber: <span data-draw="srcName">—</span> · Inject per <span data-draw="injDate">—</span>, Redeem per <span data-draw="redDate">—</span> · Dibuat <span data-draw="builtAt">—</span></p>
 </div>
 </body></html>
