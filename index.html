@@ -2,513 +2,165 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard VF Branch Ambon</title>
 <style>
-:root{--tred:#E4002B;--tred-d:#B0001F;--tred-dd:#7A0016;--tred-l:#FDE8EC;
---color-fg:#1d1d1f;--color-fg-muted:#6e6e73;--color-bg:#ffffff;--color-panel:#ffffff;--color-border-line:#ececef;
---color-ok:#14915a;--color-warn:#d98200;--color-bad:#d1001f;
---font-anthropic-sans:"Poppins","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--font-anthropic-serif:var(--font-anthropic-sans);
---cds-font-size-caption:12px;--cds-font-size-body:15px;--cds-font-size-heading:16px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
---cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:20px;--cds-gap-xl:24px;--cds-pad-lg:18px;--cds-radius:14px;
---cds-chart-grid:#f1f1f3;--cds-chart-muted:#e3e3e8;--cds-chart-status-critical:#d1001f;--cds-text-secondary:#6e6e73;
---cds-surface-popover:#ffffff;--cds-border:#ececef;--cds-shadow-popover:0 8px 24px rgba(122,0,22,.18);
---c0:#E4002B;--c1:#3a3a3c;--c2:#ff8a9b;--c3:#ffc9d2}
-body{margin:0;background:linear-gradient(180deg,#fff5f6 0,#f6f6f8 420px)}
-/* ---- Telkomsel red theme overrides ---- */
-body .vfa{gap:20px}
-body .vfa header{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--tred-dd) 0%,var(--tred-d) 38%,var(--tred) 100%);color:#fff;border-radius:20px;padding:28px 28px 24px;box-shadow:0 14px 34px rgba(176,0,31,.28)}
-body .vfa header::before{content:"";position:absolute;right:-80px;top:-90px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.09)}
-body .vfa header::after{content:"";position:absolute;right:120px;bottom:-140px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06)}
-body .vfa header > *{position:relative}
-body .vfa header .eyebrow{display:inline-block;font:600 11px var(--font-anthropic-sans);letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:4px 10px;border-radius:999px;margin-bottom:10px}
-body .vfa h1{font-weight:700;font-size:clamp(22px,3.4vw,32px);letter-spacing:-.01em;color:#fff}
-body .vfa header .sub{color:rgba(255,255,255,.82)}
-body .vfa header .take{color:#fff;background:rgba(0,0,0,.16);border-left:3px solid #fff;padding:10px 14px;border-radius:10px;max-width:none}
-body .vfa header .take span{font-weight:700;color:#fff}
-body .vfa header .take span.bad{color:#ffd0d7} body .vfa header .take span.ok{color:#b9f5d4} body .vfa header .take span.warn{color:#ffe1a6}
-body .vfa h2{display:flex;align-items:center;gap:8px;font-weight:700}
-body .vfa h2::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--tred)}
-body .vfa > section, body .vfa .grid2 > section{background:#fff;border-radius:18px;padding:20px;box-shadow:0 2px 10px rgba(29,29,31,.05);border:1px solid #f0f0f2;min-width:0}
-body .vfa > section#kpi{background:none;border:0;box-shadow:none;padding:0}
-body .vfa #filter{background:#fff;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 2px 10px rgba(29,29,31,.05);align-self:flex-start;border:1px solid #f0f0f2}
-body .vfa .seg{border:0;gap:4px;background:#f4f4f6;padding:3px;border-radius:999px}
-body .vfa .seg button{border-radius:999px;background:transparent;font-weight:600;padding:7px 14px;transition:background .15s,color .15s}
-body .vfa .seg button+button{border-left:0}
-body .vfa .seg button:hover{background:var(--tred-l);color:var(--tred-d)}
-body .vfa .seg button[aria-pressed="true"]{background:var(--tred);color:#fff;box-shadow:0 4px 10px rgba(228,0,43,.3)}
-body .vfa .kpis{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-body .vfa .card{position:relative;border:1px solid #f0f0f2;border-radius:18px;box-shadow:0 4px 16px rgba(29,29,31,.06);overflow:hidden;transition:transform .15s,box-shadow .15s}
-body .vfa .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(228,0,43,.14)}
-body .vfa .card::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,var(--tred-d),var(--tred))}
-body .vfa .card .lbl{text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-size:11px;color:var(--tred-d)}
-body .vfa .card .big{font-weight:700;font-size:32px;letter-spacing:-.02em;color:var(--color-fg)}
-body .vfa .card .row{padding:3px 0;border-top:1px dashed #f0f0f2}
-body .vfa .meter{height:8px;border-radius:999px;background:#f3f3f5}
-body .vfa .meter i{border-radius:999px}
-body .vfa table{font-size:12.5px}
-body .vfa thead th{background:var(--tred-l);color:var(--tred-dd);font-weight:700;border-bottom:0;position:sticky;top:0}
-body .vfa thead th:first-child{border-radius:10px 0 0 10px} body .vfa thead th:last-child{border-radius:0 10px 10px 0}
-body .vfa tbody tr:hover td{background:#fff7f8}
-body .vfa tr.tot td{background:var(--tred);color:#fff;border-bottom:0}
-body .vfa tr.tot td.ok,body .vfa tr.tot td.bad,body .vfa tr.tot td.warn{color:#fff}
-body .vfa tr.tot td:first-child{border-radius:10px 0 0 10px} body .vfa tr.tot td:last-child{border-radius:0 10px 10px 0}
-body .vfa td.ok,body .vfa td.bad,body .vfa td.warn{font-weight:600}
-body .vfa #sf .tw{max-height:560px;overflow:auto}
-body .vfa th.sort:hover{color:var(--tred)}
-body .vfa .legend i{border-radius:50%}
-body .vfa details{background:#fff;border-radius:14px;padding:12px 16px;border:1px solid #f0f0f2}
-.vfa-foot{text-align:center}
-@media (max-width:560px){body .vfa header{padding:22px 18px}body .vfa #filter{border-radius:16px;padding:8px}body .vfa > section,body .vfa .grid2 > section{padding:14px}}
-#dash-root{max-width:1280px;margin:0 auto;padding:24px 20px 40px}
-.vfa-foot{color:var(--color-fg-muted);font:12px var(--font-anthropic-sans);margin-top:28px}
-.vfa .gauges-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-.vfa .gauge{background:linear-gradient(180deg,#fff,#fff7f8);border:1px solid #f3e3e6;border-radius:16px;padding:12px 10px 14px;text-align:center}
-.vfa .gauge svg{width:100%;max-width:210px;display:block;margin:0 auto}
-.vfa .gauge-cap b{display:block;font-size:13px;color:var(--tred-dd)}
-.vfa .gauge-cap span{display:block;font-size:11.5px;color:var(--color-fg-muted);margin-top:2px;font-variant-numeric:tabular-nums}
-.vfa svg text.g-val{font-size:24px;font-weight:700;fill:#1d1d1f}
-.vfa svg text.g-sub{font-size:11px;fill:#6e6e73}
-.vfa svg text.g-lbl{font-size:11px;font-weight:600;fill:#1d1d1f}
-.vfa svg text.g-mom{font-size:11px;font-weight:700}
-.vfa svg text.g-axis{font-size:11px;fill:#6e6e73}
-.vfa svg text.g-q{font-size:10.5px;fill:#a8a8ae;font-style:italic}
-.vfa svg .g-ax text{font-size:11px;fill:#6e6e73}
-.vfa svg .g-ax path,.vfa svg .g-ax line{stroke:#e3e3e8}
-.vfa .chart.tall{min-height:340px}
+:root{--red:#E4002B;--red-d:#B0001F;--red-dd:#7A0016;--red-l:#FDE8EC;--red-ll:#fff5f6;--fg:#1d1d1f;--mut:#707078;--line:#ececef;--bg:#f7f7f9;--ok:#14915a;--warn:#d98200;--bad:#d1001f;--teal:#1aa57a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:12px/1.45 "Poppins","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:12px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;margin-right:6px}
+.brand i{width:10px;height:22px;border-radius:3px;background:var(--red)}
+.fgrp{display:flex;align-items:center;gap:6px}
+.fgrp>span{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px;background:#fafafb}
+.pill button{font:inherit;font-size:11px;font-weight:600;border:0;background:none;color:var(--fg);padding:5px 11px;border-radius:999px;cursor:pointer}
+.pill button[aria-pressed="true"]{background:var(--red);color:#fff;box-shadow:0 2px 6px rgba(228,0,43,.3)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-weight:600;font-size:11px;background:#fff}
+.chip b{color:var(--red)}
+.spacer{flex:1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:inherit;font-size:11px;font-weight:700;letter-spacing:.02em;border:1px solid #f3c2cb;color:var(--red-d);background:#fff;border-radius:999px;padding:6px 13px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.kpi:hover{box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.kpi.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.kpi .l{font-size:10.5px;color:var(--mut)}
+.kpi .v{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:2px 0 1px;font-variant-numeric:tabular-nums}
+.kpi .d{display:flex;gap:10px;font-size:11px;font-weight:600}
+.up{color:var(--ok)} .dn{color:var(--bad)} .wa{color:var(--warn)} .mu{color:var(--mut);font-weight:500}
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.6fr);gap:12px}
+.right{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:12px}
+.right .wide{grid-column:1/-1}
+.ttl{font-weight:700;font-size:13px;margin:0}
+.sub{color:var(--mut);font-size:10.5px;margin:1px 0 8px}
+.trio{display:flex;gap:18px;margin:4px 0 6px}
+.trio div{display:flex;flex-direction:column}
+.trio small{color:var(--mut);font-size:10px}
+.trio b{font-size:16px;font-variant-numeric:tabular-nums}
+.trio em{font-style:normal;font-size:10.5px;font-weight:600}
+.big{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%}
+svg text{font-family:inherit}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 8px 22px rgba(122,0,22,.16);border-radius:8px;padding:6px 8px;font-size:11px;white-space:nowrap;z-index:9}
+.tip div:first-child{font-weight:700}
+.sec-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+.sec-h .ttl{margin-right:auto}
+select{font:inherit;font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:5px 26px 5px 11px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23E4002B' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;-webkit-appearance:none;cursor:pointer}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}
+.cap{font-weight:700;font-size:11.5px;margin:6px 0 4px;display:flex;align-items:center;gap:6px}
+.cap.g{color:var(--ok)} .cap.r{color:var(--bad)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:11px;font-variant-numeric:tabular-nums}
+th{background:var(--red);color:#fff;font-weight:600;text-align:right;padding:6px 8px;white-space:nowrap}
+th:first-child{border-radius:6px 0 0 6px} th:last-child{border-radius:0 6px 6px 0}
+td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th.l,td.l{text-align:left}
+td.nm{max-width:190px;overflow:hidden;text-overflow:ellipsis}
+tbody tr:hover td{background:var(--red-ll)}
+tr.tot td{font-weight:700;background:var(--red-l)}
+td.hl{font-weight:700}
+.note{color:var(--mut);font-size:10.5px;margin:6px 0 0}
+.empty{color:var(--mut);font-size:11.5px;padding:16px;text-align:center;background:#fafafb;border-radius:8px}
+details{font-size:11px;color:var(--mut)} details summary{cursor:pointer}
+.foot{text-align:center;color:var(--mut);font-size:10.5px}
+@media (max-width:1000px){.main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.right{grid-template-columns:1fr}.wrap{padding:10px 8px 30px}.kpi .v{font-size:20px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="data.js"></script>
-<script>
-(function(){
-  const draws={}, onFns=[]; let params={};
-  function runAll(){ onFns.forEach(f=>{try{f()}catch(e){console.error(e)}}); Object.keys(draws).forEach(run); }
-  function run(name){ const fn=draws[name]; if(!fn) return; document.querySelectorAll('[data-draw="'+name+'"]').forEach(el=>{try{fn(el)}catch(e){console.error(name,e)}}); }
-  window.dash={
-    colors:['var(--c0)','var(--c1)','var(--c2)','var(--c3)'],
-    data:(id)=>{const d=window.__DATA__[id]; return d?{status:'ok',data:d,columns:Object.keys(d[0]||{})}:{status:'missing',data:[]};},
-    params:()=>params,
-    setParams:(o)=>{params=Object.assign({},params,o); Object.keys(params).forEach(k=>{if(params[k]==null) delete params[k];}); runAll();},
-    resetParams:()=>{params={}; runAll();},
-    onData:(fn)=>{onFns.push(fn); try{fn()}catch(e){}},
-    draw:(name,fn)=>{ if(typeof fn==='function'){draws[name]=fn;} else run(name); },
-    setLink:()=>{}, calc:()=>{}, loader:()=>{}, refresh:()=>{}
-  };
-  const meta=()=>window.__DATA__._meta||{};
-  draws.injDate=(el)=>{ el.textContent=meta().injDate||'—'; };
-  draws.redDate=(el)=>{ el.textContent=meta().redDate||'—'; };
-  draws.srcName=(el)=>{ el.textContent=meta().fileName||'—'; };
-  draws.builtAt=(el)=>{ const a=meta().at; el.textContent=a?new Date(a).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'—'; };
-  window.addEventListener('DOMContentLoaded',runAll);
-  let w=0; window.addEventListener('resize',()=>{ if(window.innerWidth!==w){ w=window.innerWidth; runAll(); }});
-})();
-</script>
-</head><body><div id="dash-root">
-<style>
-.vfa{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
-.vfa h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
-.vfa h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
-.vfa .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-xs) 0 0}
-.vfa .take{font-size:var(--cds-font-size-body);line-height:1.5;margin:var(--cds-gap-sm) 0 0;max-width:70ch}
-.vfa .hint{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-sm)}
-.vfa .bar{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
-.vfa .seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
-.vfa .seg button{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border:0;background:var(--color-bg);color:var(--color-fg);cursor:pointer}
-.vfa .seg button+button{border-left:1px solid var(--color-border-line)}
-.vfa .seg button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg)}
-.vfa .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-md)}
-.vfa .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
-.vfa .card .lbl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.vfa .card .big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin:var(--cds-gap-xs) 0}
-.vfa .card .row{display:flex;justify-content:space-between;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
-.vfa .card .row span:first-child{color:var(--color-fg-muted)}
-.vfa .meter{height:6px;border-radius:3px;background:var(--cds-chart-grid);margin:var(--cds-gap-xs) 0 var(--cds-gap-sm);overflow:hidden}
-.vfa .meter i{display:block;height:100%;border-radius:3px}
-.vfa .ok{color:var(--color-ok)} .vfa .bad{color:var(--color-bad)} .vfa .warn{color:var(--color-warn)}
-.vfa .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-lg)}
-.vfa .chart{position:relative;min-height:220px}
-.vfa .chart svg{display:block;width:100%}
-.vfa .chart text{font-size:11px;fill:var(--cds-text-secondary)}
-.vfa .chart .lab{fill:var(--color-fg)}
-.vfa .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5}
-.vfa .legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:var(--cds-gap-xs)}
-.vfa .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.vfa .tw{overflow-x:auto}
-.vfa table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
-.vfa th,.vfa td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
-.vfa th:first-child,.vfa td:first-child{text-align:left}
-.vfa th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
-.vfa th.sort{cursor:pointer}
-.vfa tr.tot td{font-weight:var(--cds-font-weight-medium)}
-.vfa .err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
-.vfa details summary{cursor:pointer;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
-.vfa details p{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);max-width:75ch}
-</style>
-<div class="vfa">
-  <header id="header">
-    <span class="eyebrow">Region PUMA · Monitoring Voucher Fisik</span>
-    <h1>VF Branch Ambon — Inject &amp; Redeem PV</h1>
-    <p class="sub">Inject per <b data-draw="injDate">—</b> · Redeem per <b data-draw="redDate">—</b> · MTD vs M1 (periode sama bulan lalu) · Target: Summary VF (New Target Redeem)</p>
-    <p class="take" data-draw="take">—</p>
-  </header>
-  <div class="toprow">
-  <div class="bar" id="filter">
-    <span class="hint" style="margin:0">Lihat:</span>
-    <div class="seg" id="clusterSeg" role="group" aria-label="Pilih cluster">
-      <button type="button" data-c="BRANCH AMBON" aria-pressed="true">Branch Ambon</button>
-      <button type="button" data-c="AMBON" aria-pressed="false">Ambon</button>
-      <button type="button" data-c="KEPULAUAN TUAL" aria-pressed="false">Kep. Tual</button>
-      <button type="button" data-c="SERAM BARAT BURU" aria-pressed="false">Seram Barat Buru</button>
+<script src="history.js"></script>
+</head><body>
+<div class="wrap">
+  <div class="panel topbar">
+    <div class="brand"><i></i>VF Branch Ambon · Inject &amp; Redeem PV</div>
+    <div class="fgrp"><span>Wilayah</span>
+      <div class="pill" id="scopeSeg">
+        <button data-v="BRANCH AMBON" aria-pressed="true">Branch Ambon</button>
+        <button data-v="AMBON" aria-pressed="false">Ambon</button>
+        <button data-v="KEPULAUAN TUAL" aria-pressed="false">Kep. Tual</button>
+        <button data-v="SERAM BARAT BURU" aria-pressed="false">Seram Barat Buru</button>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="chip">Bulan <b id="month">—</b></div>
+    <div class="chip">Inject per <b id="injDate">—</b></div>
+    <div class="chip">Redeem per <b id="redDate">—</b></div>
+  </div>
+
+  <div class="tabs" id="metricTabs"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="main">
+    <div class="panel">
+      <p class="ttl" id="trendTitle">—</p>
+      <p class="sub">MTD di setiap tanggal update vs M1 (periode sama bulan lalu) · garis putus-putus merah = laju target</p>
+      <div class="trio" id="trio"></div>
+      <div class="chart" id="trendChart" style="height:300px"></div>
+    </div>
+    <div class="right">
+      <div class="panel">
+        <p class="ttl">MoM</p>
+        <div class="big" id="momBig">—</div>
+        <p class="sub" id="momSub">—</p>
+        <div class="chart" id="momChart" style="height:110px"></div>
+      </div>
+      <div class="panel">
+        <p class="ttl" id="barTitle">%Ach target per wilayah</p>
+        <p class="sub" id="barSub">—</p>
+        <div class="chart" id="barChart" style="height:150px"></div>
+      </div>
+      <div class="panel wide">
+        <p class="ttl">Penetrasi Outlet ST — <span id="penScope">—</span></p>
+        <p class="sub">% outlet PJP yang ada sell-through voucher fisik (ST MTD &gt; 0) di setiap tanggal update</p>
+        <div class="trio" id="penTrio"></div>
+        <div class="chart" id="penChart" style="height:170px"></div>
+      </div>
     </div>
   </div>
-  </div>
-  <section id="kpi">
-    <div class="kpis" data-draw="kpis" data-source="clusters"></div>
-  </section>
-  <section id="gauges">
-    <h2>Pencapaian terhadap target</h2>
-    <p class="hint">Persentase MTD terhadap target bulanan · hijau ≥100%, oranye ≥70%, merah &lt;70%</p>
-    <div data-draw="gauges" style="min-height:170px"></div>
-  </section>
-  <div class="grid2">
-    <section id="m1mtd">
-      <h2>Bulan lalu vs bulan ini per cluster</h2>
-      <div class="bar" style="margin-bottom:var(--cds-gap-sm)">
-        <div class="seg" id="m1Seg" role="group" aria-label="Inject atau Redeem">
-          <button type="button" data-k="Redeem" aria-pressed="true">Redeem</button>
-          <button type="button" data-k="Inject" aria-pressed="false">Inject</button>
-        </div>
-      </div>
-      <div class="legend"><span><i style="background:#d6d6dc"></i>M1 (periode sama bulan lalu)</span><span><i style="background:#E4002B"></i>MTD</span></div>
-      <div class="chart" data-draw="m1mtdChart" style="min-height:250px"></div>
-    </section>
-    <section id="stockdonut">
-      <h2>Komposisi stok outlet PJP</h2>
-      <p class="hint">Sebaran outlet menurut jumlah stok voucher fisik</p>
-      <div class="chart" data-draw="stockDonut" style="min-height:250px"></div>
-    </section>
-  </div>
-  <section id="cluster-table">
-    <h2>Perbandingan cluster</h2>
-    <p class="hint">%Ach terhadap target bulanan baru · MoM = MTD vs M1 periode sama</p>
-    <div class="tw">
-      <table data-source="clusters" data-row-key="cluster">
-        <thead><tr>
-          <th data-field="cluster">Cluster</th>
-          <th data-field="inj_trx_mtd">Inject Trx</th><th data-field="inj_trx_ach">%Ach</th><th data-field="inj_trx_mom">MoM</th>
-          <th data-field="inj_rev_mtd">Inject Rev</th><th data-field="inj_rev_ach">%Ach</th>
-          <th data-field="red_trx_mtd">Redeem Trx</th><th data-field="red_trx_ach">%Ach</th><th data-field="red_trx_mom">MoM</th>
-          <th data-field="red_rev_mtd">Redeem Rev</th><th data-field="red_rev_ach">%Ach</th>
-          <th data-field="outlet_st_pct">%Outlet ST</th><th data-field="st_mtd">ST PV MTD</th><th data-field="st_mom">MoM ST</th>
-        </tr></thead>
-        <tbody data-draw="clusterRows"></tbody>
-      </table>
+
+  <div class="panel">
+    <div class="sec-h">
+      <p class="ttl" id="outTitle">Top 10 &amp; Bottom 10 Outlet</p>
+      <span class="mu">Urutkan:</span>
+      <select id="outSort"><option value="st">ST MTD (sell-through)</option><option value="stock">Stok voucher</option></select>
     </div>
-  </section>
-  <div class="grid2">
-    <section id="products">
-      <h2>Produk fokus: target vs pencapaian</h2>
-      <div class="bar" style="margin-bottom:var(--cds-gap-sm)">
-        <div class="seg" id="kindSeg" role="group" aria-label="Inject atau Redeem">
-          <button type="button" data-k="Inject" aria-pressed="true">Inject</button>
-          <button type="button" data-k="Redeem" aria-pressed="false">Redeem</button>
-        </div>
-        <div class="seg" id="unitSeg" role="group" aria-label="Trx atau Revenue">
-          <button type="button" data-u="trx" aria-pressed="true">Trx</button>
-          <button type="button" data-u="rev" aria-pressed="false">Revenue</button>
-        </div>
-      </div>
-      <div class="legend"><span><i style="background:var(--cds-chart-muted)"></i>Target</span><span><i class="sw0"></i>Pencapaian MTD</span></div>
-      <div class="chart" data-draw="prodChart" data-source="products"></div>
-    </section>
-    <section id="validity">
-      <h2>Mix validity: inject vs redeem</h2>
-      <p class="hint">Porsi trx MTD per validity. Inject yang jauh di bawah porsi redeem = potensi stok kurang.</p>
-      <div class="legend"><span><i class="sw0"></i>Inject</span><span><i class="sw1"></i>Redeem</span></div>
-      <div class="chart" data-draw="valChart" data-source="validity"></div>
-    </section>
+    <div id="outlets"></div>
   </div>
-  <div class="grid2">
-    <section id="kab">
-      <h2>Redeem per kabupaten</h2>
-      <p class="hint">Data redeem per <span data-draw="redDate">—</span> · garis gelap = M1</p>
-      <div class="chart" data-draw="kabChart" style="min-height:120px"></div>
-      <div class="tw">
-        <table data-source="kabupaten" data-row-key="kabupaten">
-          <thead><tr>
-            <th data-field="kabupaten">Kabupaten</th><th data-field="trx_m1">Trx M1</th><th data-field="trx_mtd">Trx MTD</th><th data-field="trx_mom">MoM</th><th data-field="rev_mtd">Rev MTD</th><th data-field="rev_mom">MoM Rev</th>
-          </tr></thead>
-          <tbody data-draw="kabRows"></tbody>
-        </table>
-      </div>
-    </section>
-    <section id="topprod">
-      <h2>Top 10 produk redeem (Branch Ambon)</h2>
-      <p class="hint">Trx M1 vs MTD, semua cluster di Branch Ambon</p>
-      <div class="legend"><span><i style="background:var(--cds-chart-muted)"></i>M1</span><span><i class="sw0"></i>MTD</span></div>
-      <div class="chart" data-draw="topChart" data-source="redeem_products"></div>
-    </section>
+
+  <div class="panel">
+    <div class="sec-h"><p class="ttl" id="rankTitle">Peringkat wilayah</p></div>
+    <div class="tw"><table id="rankTable"></table></div>
   </div>
-  <section id="stock">
-    <h2>Outlet PJP menurut stok voucher fisik</h2>
-    <p class="hint">Jumlah outlet PJP per kategori stok (pcs)</p>
-    <div class="legend" data-draw="stockLegend"></div>
-    <div class="chart" style="min-height:160px" data-draw="stockChart" data-source="stock"></div>
-  </section>
-  <section id="sfmap">
-    <h2>Peta SF: jangkauan outlet vs pertumbuhan</h2>
-    <p class="hint">Setiap titik = 1 SF. Kanan = lebih banyak outlet PJP yang ada ST; atas = ST tumbuh dibanding bulan lalu.</p>
-    <div class="legend" data-draw="sfLegend"></div>
-    <div class="chart tall" data-draw="sfScatter"></div>
-  </section>
-  <section id="sf">
-    <h2>Performa per SF</h2>
-    <p class="hint">Dari daftar outlet PJP (sheet Reff). Klik judul kolom untuk mengurutkan.</p>
-    <div class="tw">
-      <table data-source="sf" data-row-key="sf">
-        <thead><tr>
-          <th data-field="sf" class="sort" data-k="sf">SF</th>
-          <th data-field="cluster" class="sort" data-k="cluster">Cluster</th>
-          <th data-field="pjp" class="sort" data-k="pjp">PJP</th>
-          <th data-field="outlet_st" class="sort" data-k="outlet_st">Outlet ST&gt;0</th>
-          <th data-field="outlet_st_pct" class="sort" data-k="outlet_st_pct">%Outlet ST</th>
-          <th data-field="outlet_st10" class="sort" data-k="outlet_st10">Outlet ST≥10</th>
-          <th data-field="st_m1" class="sort" data-k="st_m1">ST M1</th>
-          <th data-field="st_mtd" class="sort" data-k="st_mtd">ST MTD</th>
-          <th data-field="st_mom" class="sort" data-k="st_mom">MoM</th>
-          <th data-field="stock" class="sort" data-k="stock">Stok</th>
-          <th data-field="outlet_stock0" class="sort" data-k="outlet_stock0">Outlet stok 0</th>
-        </tr></thead>
-        <tbody data-draw="sfRows"></tbody>
-      </table>
+
+  <div class="panel">
+    <div class="sec-h"><p class="ttl" id="totTitle">Total</p></div>
+    <div class="tw"><table id="totTable"></table></div>
+    <p class="note">Kolom tanggal = posisi MTD pada tanggal update tersebut. Riwayat bertambah setiap kali data baru diupload.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="sec-h"><p class="ttl" id="prodTitle">Produk fokus</p></div>
+      <div class="chart" id="prodChart"></div>
     </div>
-  </section>
-  <details id="notes">
-    <summary>Catatan definisi</summary>
-    <p>%Ach memakai target di sheet "Summary VF (New Target Redeem)". Di sheet "Summary VF" lama targetnya lebih kecil, sehingga %Ach di sana lebih tinggi.</p>
-    <p>%DRR = %Ach dibanding target yang seharusnya tercapai sampai tanggal data (run-rate). Produk fokus hanya 7 paket; inject di luar paket itu ("others") tidak masuk grafik produk. Outlet ST&gt;0 di tabel SF dihitung dari ST MTD per outlet di sheet Reff, jadi bisa sedikit berbeda dari angka Outlet ST di sheet ringkasan.</p>
+    <div class="panel">
+      <div class="sec-h"><p class="ttl">Redeem per kabupaten</p><span class="mu">batang = MTD · garis gelap = M1</span></div>
+      <div class="chart" id="kabChart"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="sec-h"><p class="ttl">Performa per SF</p><span class="mu">Klik judul kolom untuk mengurutkan</span></div>
+    <div class="tw" style="max-height:520px;overflow:auto"><table id="sfTable"></table></div>
+  </div>
+
+  <details class="panel"><summary>Catatan definisi</summary>
+    <p>%Ach memakai target bulanan di sheet "Summary VF (New Target Redeem)". MoM = MTD dibanding periode yang sama bulan lalu (M1). ST = sell-through voucher fisik per outlet dari sheet Reff. Penetrasi outlet ST = outlet PJP yang ada ST MTD &gt; 0 dibagi jumlah outlet PJP.</p>
+    <p>Bottom 10 ST MTD hanya mengambil outlet yang aktif bulan lalu (ST M1 &gt; 0). Bottom 10 stok hanya mengambil outlet yang aktif (ada ST bulan lalu atau bulan ini), untuk melihat outlet yang berisiko kehabisan stok.</p>
   </details>
+  <p class="foot">Sumber: <span id="srcName">—</span></p>
 </div>
-<script>
-(function(){
-  const L = d3.formatLocale({decimal:',',thousands:'.',grouping:[3],currency:['Rp',''] });
-  const n0 = L.format(',.0f'), p1 = L.format('.1%'), d1 = L.format(',.1f');
-  window.VF = {
-    n0, p1,
-    sp: (v) => v == null || isNaN(v) ? '—' : (v > 0 ? '+' : '') + p1(v),
-    rp: (v) => v == null ? '—' : (Math.abs(v) >= 1e9 ? d1(v/1e9) + ' M' : d1(v/1e6) + ' jt'),
-    cls: (v) => v == null ? '' : v >= 0 ? 'ok' : 'bad',
-    achCls: (v) => v == null ? '' : v >= 1 ? 'ok' : v >= 0.7 ? 'warn' : 'bad',
-    sel: () => (dash.params().c || 'BRANCH AMBON'),
-    kind: 'Inject', unit: 'trx', sortK: 'st_mtd', sortDir: -1,
-    short: { 'BRANCH AMBON':'Branch Ambon','AMBON':'Ambon','KEPULAUAN TUAL':'Kep. Tual','SERAM BARAT BURU':'Seram Barat Buru' },
-    mk(tag, txt, attrs, cls) { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; for (const k in (attrs||{})) e.setAttribute(k, attrs[k]); return e; },
-    tip(box) { let t = box.querySelector(':scope > .tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; box.appendChild(t); } return t; },
-    showTip(box, t, ev, lines) {
-      t.replaceChildren(...lines.map((s,i) => { const d = document.createElement('div'); d.textContent = s; if (i===0) d.style.fontWeight = '600'; return d; }));
-      t.hidden = false; const r = box.getBoundingClientRect();
-      let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
-      if (x + t.offsetWidth > box.clientWidth) x = Math.max(0, ev.clientX - r.left - t.offsetWidth - 12);
-      t.style.left = x + 'px'; t.style.top = y + 'px';
-    },
-    status(el, ...ids) {
-      for (const id of ids) { const s = dash.data(id).status;
-        if (s === 'error') { el.replaceChildren(VF.mk('p', 'Data gagal dimuat.', null, 'err')); return false; }
-        if (s !== 'ok') { el.replaceChildren(document.createTextNode('—')); return false; } }
-      return true;
-    }
-  };
-  // legend swatches + segmented controls (listen + set attributes only)
-  document.querySelectorAll('.vfa .sw0').forEach(e => { e.style.background = dash.colors[0]; });
-  document.querySelectorAll('.vfa .sw1').forEach(e => { e.style.background = dash.colors[1]; });
-  const seg = (sel, attr, fn) => document.querySelectorAll(sel + ' button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll(sel + ' button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); fn(b.getAttribute(attr)); }));
-  seg('#clusterSeg', 'data-c', (c) => dash.setParams({ c: c === 'BRANCH AMBON' ? null : c }));
-  seg('#kindSeg', 'data-k', (k) => { VF.kind = k; dash.draw('prodChart'); });
-  seg('#unitSeg', 'data-u', (u) => { VF.unit = u; dash.draw('prodChart'); });
-  dash.onData(() => { const c = VF.sel(); document.querySelectorAll('#clusterSeg button').forEach(b => b.setAttribute('aria-pressed', b.getAttribute('data-c') === c ? 'true' : 'false')); });
-  document.querySelectorAll('#sf th.sort').forEach(th => th.addEventListener('click', () => {
-    const k = th.getAttribute('data-k'); if (VF.sortK === k) VF.sortDir *= -1; else { VF.sortK = k; VF.sortDir = (k === 'sf' || k === 'cluster') ? 1 : -1; } dash.draw('sfRows'); }));
-})();
-</script>
-<script>
-// Takeaway + KPI cards
-dash.draw('take', (el) => {
-  const d = dash.data('clusters'); if (d.status !== 'ok') { el.replaceChildren(document.createTextNode('—')); return; }
-  const c = VF.sel(), r = d.data.find(x => x.cluster === c); if (!r) { el.textContent = '—'; return; }
-  const w = 'cluster=' + encodeURIComponent(c);
-  const s = (txt, f, cls) => VF.mk('span', txt, { 'data-source':'clusters', 'data-field':f, 'data-where':w }, cls);
-  el.replaceChildren(
-    document.createTextNode(VF.short[c] + ': redeem MTD '), s(VF.n0(r.red_trx_mtd) + ' trx', 'red_trx_mtd'),
-    document.createTextNode(' (' + (r.red_trx_mom >= 0 ? 'naik ' : 'turun ')), s(VF.p1(Math.abs(r.red_trx_mom)), 'red_trx_mom', VF.cls(r.red_trx_mom)),
-    document.createTextNode(' MoM, run-rate '), s(VF.p1(r.red_trx_drr), 'red_trx_drr', VF.achCls(r.red_trx_drr)),
-    document.createTextNode(' dari target), sementara inject MTD '), s(VF.n0(r.inj_trx_mtd) + ' trx', 'inj_trx_mtd'),
-    document.createTextNode(' ' + (r.inj_trx_mom >= 0 ? 'naik ' : 'turun ')), s(VF.p1(Math.abs(r.inj_trx_mom)), 'inj_trx_mom', VF.cls(r.inj_trx_mom)),
-    document.createTextNode(' MoM dan baru mencapai '), s(VF.p1(r.inj_trx_ach), 'inj_trx_ach', VF.achCls(r.inj_trx_ach)),
-    document.createTextNode(' target.'));
-});
-dash.draw('kpis', (el) => {
-  if (!VF.status(el, 'clusters')) return;
-  const c = VF.sel(), r = dash.data('clusters').data.find(x => x.cluster === c); if (!r) return;
-  const w = 'cluster=' + encodeURIComponent(c);
-  const m = (txt, f, cls) => VF.mk('span', txt, { 'data-source':'clusters', 'data-field':f, 'data-where':w }, cls);
-  const card = (id, label, big, bigF, ach, achF, extra) => {
-    const k = VF.mk('div', null, { id }, 'card');
-    k.append(VF.mk('div', label, null, 'lbl'));
-    const b = VF.mk('div', null, null, 'big'); b.append(m(big, bigF)); k.append(b);
-    if (ach != null) {
-      const mt = VF.mk('div', null, null, 'meter'); const i = document.createElement('i');
-      i.style.width = Math.min(100, ach * 100) + '%';
-      i.style.background = ach >= 1 ? 'var(--color-ok)' : ach >= 0.7 ? 'var(--color-warn)' : 'var(--color-bad)';
-      mt.append(i); k.append(mt);
-      const row = VF.mk('div', null, null, 'row'); row.append(VF.mk('span', '%Ach target'), m(VF.p1(ach), achF, VF.achCls(ach))); k.append(row);
-    }
-    for (const [lab, txt, f, cls] of extra) { const row = VF.mk('div', null, null, 'row'); row.append(VF.mk('span', lab), m(txt, f, cls)); k.append(row); }
-    return k;
-  };
-  el.replaceChildren(
-    card('kpi-inj-trx', 'Inject Trx MTD', VF.n0(r.inj_trx_mtd), 'inj_trx_mtd', r.inj_trx_ach, 'inj_trx_ach',
-      [['Target', VF.n0(r.inj_trx_target), 'inj_trx_target'], ['M1', VF.n0(r.inj_trx_m1), 'inj_trx_m1'], ['MoM', VF.sp(r.inj_trx_mom), 'inj_trx_mom', VF.cls(r.inj_trx_mom)]]),
-    card('kpi-inj-rev', 'Inject Revenue MTD', VF.rp(r.inj_rev_mtd), 'inj_rev_mtd', r.inj_rev_ach, 'inj_rev_ach',
-      [['Target', VF.rp(r.inj_rev_target), 'inj_rev_target'], ['M1', VF.rp(r.inj_rev_m1), 'inj_rev_m1'], ['MoM', VF.sp(r.inj_rev_mom), 'inj_rev_mom', VF.cls(r.inj_rev_mom)]]),
-    card('kpi-red-trx', 'Redeem Trx MTD', VF.n0(r.red_trx_mtd), 'red_trx_mtd', r.red_trx_ach, 'red_trx_ach',
-      [['%DRR', VF.p1(r.red_trx_drr), 'red_trx_drr', VF.achCls(r.red_trx_drr)], ['M1', VF.n0(r.red_trx_m1), 'red_trx_m1'], ['MoM', VF.sp(r.red_trx_mom), 'red_trx_mom', VF.cls(r.red_trx_mom)]]),
-    card('kpi-red-rev', 'Redeem Revenue MTD', VF.rp(r.red_rev_mtd), 'red_rev_mtd', r.red_rev_ach, 'red_rev_ach',
-      [['%DRR', VF.p1(r.red_rev_drr), 'red_rev_drr', VF.achCls(r.red_rev_drr)], ['M1', VF.rp(r.red_rev_m1), 'red_rev_m1'], ['MoM', VF.sp(r.red_rev_mom), 'red_rev_mom', VF.cls(r.red_rev_mom)]]),
-    card('kpi-st', 'Outlet ST PV (dari PJP)', VF.p1(r.outlet_st_pct), 'outlet_st_pct', null, null,
-      [['Outlet ST / PJP', VF.n0(r.outlet_st) + ' / ' + VF.n0(r.pjp), 'outlet_st'], ['ST PV MTD', VF.n0(r.st_mtd), 'st_mtd'], ['MoM ST', VF.sp(r.st_mom), 'st_mom', VF.cls(r.st_mom)]])
-  );
-});
-</script>
-<script>
-// Tables
-dash.draw('clusterRows', (tb) => {
-  const d = dash.data('clusters'); if (d.status !== 'ok') { tb.replaceChildren(); return; }
-  const c = VF.sel();
-  tb.replaceChildren(...d.data.map(r => {
-    const tr = VF.mk('tr', null, null, r.cluster === 'BRANCH AMBON' ? 'tot' : '');
-    if (r.cluster === c) tr.style.background = 'var(--color-panel)';
-    const td = (t, cls) => VF.mk('td', t, null, cls);
-    tr.append(td(VF.short[r.cluster]),
-      td(VF.n0(r.inj_trx_mtd)), td(VF.p1(r.inj_trx_ach), VF.achCls(r.inj_trx_ach)), td(VF.sp(r.inj_trx_mom), VF.cls(r.inj_trx_mom)),
-      td(VF.rp(r.inj_rev_mtd)), td(VF.p1(r.inj_rev_ach), VF.achCls(r.inj_rev_ach)),
-      td(VF.n0(r.red_trx_mtd)), td(VF.p1(r.red_trx_ach), VF.achCls(r.red_trx_ach)), td(VF.sp(r.red_trx_mom), VF.cls(r.red_trx_mom)),
-      td(VF.rp(r.red_rev_mtd)), td(VF.p1(r.red_rev_ach), VF.achCls(r.red_rev_ach)),
-      td(VF.p1(r.outlet_st_pct)), td(VF.n0(r.st_mtd)), td(VF.sp(r.st_mom), VF.cls(r.st_mom)));
-    tr.setAttribute('data-key', encodeURIComponent(r.cluster));
-    return tr;
-  }));
-});
-dash.draw('kabRows', (tb) => {
-  const d = dash.data('kabupaten'); if (d.status !== 'ok') { tb.replaceChildren(); return; }
-  const c = VF.sel();
-  const rows = d.data.filter(r => c === 'BRANCH AMBON' || r.cluster === c).sort((a,b) => b.trx_mtd - a.trx_mtd);
-  tb.replaceChildren(...rows.map(r => {
-    const tr = VF.mk('tr'); tr.setAttribute('data-key', encodeURIComponent(r.kabupaten));
-    tr.append(VF.mk('td', r.kabupaten), VF.mk('td', VF.n0(r.trx_m1)), VF.mk('td', VF.n0(r.trx_mtd)), VF.mk('td', VF.sp(r.trx_mom), null, VF.cls(r.trx_mom)),
-      VF.mk('td', VF.rp(r.rev_mtd)), VF.mk('td', VF.sp(r.rev_mom), null, VF.cls(r.rev_mom)));
-    return tr;
-  }));
-});
-dash.draw('sfRows', (tb) => {
-  const d = dash.data('sf'); if (d.status !== 'ok') { tb.replaceChildren(); return; }
-  const c = VF.sel(), k = VF.sortK, dir = VF.sortDir;
-  const rows = d.data.filter(r => c === 'BRANCH AMBON' || r.cluster === c).slice().sort((a,b) => {
-    const x = a[k], y = b[k]; if (x == null) return 1; if (y == null) return -1;
-    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir; });
-  tb.replaceChildren(...rows.map(r => {
-    const tr = VF.mk('tr'); tr.setAttribute('data-key', encodeURIComponent(r.sf));
-    tr.append(VF.mk('td', r.sf), VF.mk('td', VF.short[r.cluster] || r.cluster), VF.mk('td', VF.n0(r.pjp)), VF.mk('td', VF.n0(r.outlet_st)),
-      VF.mk('td', VF.p1(r.outlet_st_pct)), VF.mk('td', VF.n0(r.outlet_st10)), VF.mk('td', VF.n0(r.st_m1)), VF.mk('td', VF.n0(r.st_mtd)),
-      VF.mk('td', VF.sp(r.st_mom), null, VF.cls(r.st_mom)), VF.mk('td', VF.n0(r.stock)), VF.mk('td', VF.n0(r.outlet_stock0), null, r.outlet_stock0 / r.pjp > 0.4 ? 'bad' : ''));
-    return tr;
-  }));
-});
-</script>
-<script>
-// Charts
-window.VF.hbars = function(el, items, opts) {
-  // items: [{label, a (muted/background), b (main), tipLines}]
-  el.querySelectorAll(':scope > svg').forEach(s => s.remove());
-  const box = el, W = Math.max(280, el.clientWidth), rowH = opts.rowH || 30, top = 4;
-  const svg = d3.select(el).insert('svg', ':first-child').attr('role','img').attr('aria-label', opts.aria);
-  const lab = svg.append('g'); let lw = 0;
-  items.forEach(d => { const t = lab.append('text').attr('class','lab').text(d.label); lw = Math.max(lw, t.node().getComputedTextLength()); });
-  lab.remove(); lw = Math.min(lw, W * 0.42);
-  const valW = opts.valW || 64, x0 = lw + 10, x1 = W - valW;
-  const H = top + items.length * rowH + 4; svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
-  const max = d3.max(items, d => Math.max(d.a || 0, d.b || 0)) || 1;
-  const x = d3.scaleLinear().domain([0, max]).range([x0, x1]);
-  const tip = VF.tip(box);
-  const g = svg.selectAll('g.r').data(items).join('g').attr('class','r').attr('transform', (d,i) => `translate(0,${top + i*rowH})`);
-  g.append('text').attr('class','lab').attr('x', lw).attr('y', rowH/2).attr('dy','0.35em').attr('text-anchor','end').text(d => d.label);
-  if (opts.two) {
-    const bh = (rowH - 8) / 2;
-    g.append('rect').attr('x', x0).attr('y', 3).attr('height', bh).attr('width', d => Math.max(0, x(d.a||0) - x0)).style('fill', opts.colA);
-    g.append('rect').attr('x', x0).attr('y', 3 + bh + 2).attr('height', bh).attr('width', d => Math.max(0, x(d.b||0) - x0)).style('fill', opts.colB);
-  } else {
-    g.append('rect').attr('x', x0).attr('y', 5).attr('height', rowH - 10).attr('width', d => Math.max(0, x(d.a||0) - x0)).style('fill', opts.colA);
-    g.append('rect').attr('x', x0).attr('y', 10).attr('height', rowH - 20).attr('width', d => Math.max(0, x(d.b||0) - x0)).style('fill', opts.colB);
-  }
-  g.append('text').attr('x', d => Math.min(x1, Math.max(x(d.a||0), x(d.b||0))) + 6).attr('y', rowH/2).attr('dy','0.35em').text(d => d.valText);
-  g.append('rect').attr('x', 0).attr('width', W).attr('height', rowH).style('fill','transparent')
-    .on('pointermove', (ev, d) => VF.showTip(box, tip, ev, d.tipLines)).on('pointerleave', () => { tip.hidden = true; });
-};
-dash.draw('prodChart', (el) => {
-  if (!VF.status(el, 'products')) return;
-  const c = VF.sel(), k = VF.kind, u = VF.unit;
-  const rows = dash.data('products').data.filter(r => r.cluster === c && r.kind === k);
-  const f = u === 'trx' ? VF.n0 : VF.rp;
-  const items = rows.map(r => { const t = u === 'trx' ? r.target_trx : r.target_rev, a = u === 'trx' ? r.trx : r.rev, ach = t ? a / t : null;
-    return { label: r.product, a: t, b: a, valText: ach == null ? '' : VF.p1(ach),
-      tipLines: [r.product + ' · ' + k, 'Target: ' + f(t), 'Pencapaian: ' + f(a), '%Ach: ' + (ach == null ? '—' : VF.p1(ach))] }; });
-  VF.hbars(el, items, { aria: k + ' per produk fokus, target vs pencapaian, ' + VF.short[c], colA: 'var(--cds-chart-muted)', colB: dash.colors[0] });
-});
-dash.draw('valChart', (el) => {
-  if (!VF.status(el, 'validity')) return;
-  const c = VF.sel(); const rows = dash.data('validity').data.filter(r => r.cluster === c);
-  const ti = d3.sum(rows, r => r.inject_trx), tr = d3.sum(rows, r => r.redeem_trx);
-  const items = rows.map(r => { const si = ti ? r.inject_trx / ti : 0, sr = tr ? r.redeem_trx / tr : 0;
-    return { label: r.validity, a: si, b: sr, valText: '',
-      tipLines: ['Validity ' + r.validity, 'Inject: ' + VF.n0(r.inject_trx) + ' trx (' + VF.p1(si) + ')', 'Redeem: ' + VF.n0(r.redeem_trx) + ' trx (' + VF.p1(sr) + ')'] }; });
-  items.forEach(d => d.valText = VF.p1(d.a) + ' / ' + VF.p1(d.b));
-  VF.hbars(el, items, { two: true, rowH: 34, valW: 100, aria: 'Porsi validity inject vs redeem, ' + VF.short[c], colA: dash.colors[0], colB: dash.colors[1] });
-});
-dash.draw('topChart', (el) => {
-  if (!VF.status(el, 'redeem_products')) return;
-  const rows = dash.data('redeem_products').data.slice().sort((a,b) => b.trx_mtd - a.trx_mtd).slice(0, 10);
-  const items = rows.map(r => { const mom = r.trx_m1 ? r.trx_mtd / r.trx_m1 - 1 : null;
-    return { label: r.product.replace(/^Voucher /, ''), a: r.trx_m1, b: r.trx_mtd, valText: VF.n0(r.trx_mtd),
-      tipLines: [r.product, 'Trx M1: ' + VF.n0(r.trx_m1), 'Trx MTD: ' + VF.n0(r.trx_mtd), 'MoM: ' + VF.sp(mom), 'Rev MTD: ' + VF.rp(r.rev_mtd)] }; });
-  VF.hbars(el, items, { two: true, rowH: 30, aria: 'Top 10 produk redeem Branch Ambon, trx M1 vs MTD', colA: 'var(--cds-chart-muted)', colB: dash.colors[0] });
-});
-window.VF.stockCats = ['0','1-5','5-10','10-20','>20'];
-window.VF.stockCol = (i) => ['#3a3a3c', '#ffc9d2', '#ff8a9b', '#E4002B', '#7A0016'][i];
-dash.draw('stockLegend', (el) => {
-  el.replaceChildren(...VF.stockCats.map((c, i) => { const s = VF.mk('span'); const sw = document.createElement('i'); sw.style.background = VF.stockCol(i); s.append(sw, document.createTextNode('Stok ' + c)); return s; }));
-});
-dash.draw('stockChart', (el) => {
-  if (!VF.status(el, 'stock')) return;
-  el.querySelectorAll(':scope > svg').forEach(s => s.remove());
-  const rows = dash.data('stock').data; const clusters = ['BRANCH AMBON','AMBON','KEPULAUAN TUAL','SERAM BARAT BURU'];
-  const W = Math.max(280, el.clientWidth), rowH = 32, lw = Math.min(130, W * 0.35), x0 = lw + 10, x1 = W - 4;
-  const H = clusters.length * rowH + 4;
-  const svg = d3.select(el).insert('svg', ':first-child').attr('role','img').attr('aria-label','Sebaran outlet PJP per kategori stok, per cluster').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
-  const x = d3.scaleLinear().domain([0,1]).range([x0, x1]); const tip = VF.tip(el); const sel = VF.sel();
-  clusters.forEach((c, i) => {
-    const g = svg.append('g').attr('transform', `translate(0,${i*rowH})`);
-    g.append('text').attr('class','lab').attr('x', lw).attr('y', rowH/2).attr('dy','0.35em').attr('text-anchor','end').style('font-weight', c === sel ? 600 : 400).text(VF.short[c]);
-    let acc = 0;
-    VF.stockCats.forEach((cat, j) => {
-      const r = rows.find(z => z.cluster === c && z.stock_category === cat); if (!r) return;
-      const tot = d3.sum(rows.filter(z => z.cluster === c), z => z.outlets); const sh = tot ? r.outlets / tot : 0;
-      g.append('rect').attr('x', x(acc)).attr('y', 6).attr('height', rowH - 12).attr('width', Math.max(0, x(acc + sh) - x(acc))).style('fill', VF.stockCol(j))
-        .on('pointermove', (ev) => VF.showTip(el, tip, ev, [VF.short[c] + ' · stok ' + cat, VF.n0(r.outlets) + ' outlet (' + VF.p1(sh) + ')']))
-        .on('pointerleave', () => { tip.hidden = true; });
-      if (x(acc + sh) - x(acc) > 34) g.append('text').attr('x', x(acc) + 4).attr('y', rowH/2).attr('dy','0.35em').style('fill', (j===1||j===2) ? '#7A0016' : '#ffffff').style('font-weight','600').style('pointer-events','none').text(VF.p1(sh).replace(',0%','%'));
-      acc += sh;
-    });
-  });
-});
-</script>
-<script src="charts.js"></script>
-<p class="vfa-foot">Sumber: <span data-draw="srcName">—</span> · Inject per <span data-draw="injDate">—</span>, Redeem per <span data-draw="redDate">—</span> · Dibuat <span data-draw="builtAt">—</span></p>
-</div>
+<script src="app.js"></script>
 </body></html>
