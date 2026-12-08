@@ -13,7 +13,7 @@
     B.stock_top = by('stock_top', (a, b) => b.stock - a.stock || b.st_mtd - a.st_mtd);
     B.stock_bottom = by('stock_bottom', (a, b) => a.stock - b.stock || b.st_mtd - a.st_mtd);
   })();
-  const RED = '#E4002B', RED_D = '#7A0016', GREY = '#b9b9c0', OK = '#14915a', BAD = '#d1001f', WARN = '#d98200';
+  const RED = '#E4002B', RED_D = '#7A0016', NAVY = '#1B2A5E', NAVY_L = '#8C97C4', GREY = '#b9b9c0', OK = '#14915a', BAD = '#d1001f', WARN = '#d98200';
   const S = { scope: 'BRANCH AMBON', metric: 'red_trx', sort: 'st' };
   const METRICS = [
     { k: 'red_trx', l: 'Redeem Trx', kind: 'Redeem', u: 'trx', date: 'red' },
@@ -55,6 +55,10 @@
   function showTip(ev, html) { tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth; let x = ev.pageX + 12; if (x + w > window.scrollX + innerWidth - 8) x = ev.pageX - w - 12; tip.style.left = x + 'px'; tip.style.top = (ev.pageY - 10) + 'px'; }
   const hideTip = () => { tip.style.display = 'none'; };
 
+  // Gradient helper: id of a linearGradient (horizontal unless vertical=true), stops [[offset, color, opacity]].
+  function grad(svg, stops, vertical) { const id = 'g' + Math.random().toString(36).slice(2, 8);
+    const g = svg.append('defs').append('linearGradient').attr('id', id).attr('x1', 0).attr('y1', 0).attr('x2', vertical ? 0 : 1).attr('y2', vertical ? 1 : 0);
+    stops.forEach(([o, c, a]) => g.append('stop').attr('offset', o).attr('stop-color', c).attr('stop-opacity', a == null ? 1 : a)); return `url(#${id})`; }
   function svgIn(el, h) { el.innerHTML = ''; const w = el.clientWidth || 600; const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('height', h); return { svg, w, h }; }
 
   // ---------- Header / tabs / KPIs
@@ -98,16 +102,18 @@
     svg.append('g').selectAll('text').data(P).join('text').attr('x', p => x(p.iso)).attr('y', h - 10).attr('text-anchor', 'middle').attr('font-size', 10.5).attr('fill', '#55555c').text(p => p.lab + (p.partial ? '*' : ''));
     const line = (f) => d3.line().x(p => x(p.iso)).y(p => y(f(p))).defined(p => f(p) != null);
     const hasT = P.some(p => p.tgt != null);
-    if (hasT) svg.append('path').datum(P).attr('fill', 'none').attr('stroke', RED_D).attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4').attr('opacity', .7).attr('d', line(p => p.tgt));
-    svg.append('path').datum(P).attr('fill', 'none').attr('stroke', GREY).attr('stroke-width', 1.6).attr('d', line(p => p.m1));
-    svg.insert('path', ':first-child').datum(P.filter(p => p.mtd != null)).attr('fill', 'rgba(228,0,43,.07)').attr('d', d3.area().x(p => x(p.iso)).y0(y(0)).y1(p => y(p.mtd)));
-    const path = svg.append('path').datum(P).attr('fill', 'none').attr('stroke', RED).attr('stroke-width', 2.6).attr('d', line(p => p.mtd));
+    if (hasT) svg.append('path').datum(P).attr('fill', 'none').attr('stroke', '#9aa0b4').attr('stroke-width', 1.4).attr('stroke-dasharray', '5 4').attr('d', line(p => p.tgt));
+    const areaF = grad(svg, [[0, RED, .32], [.55, '#8E1840', .12], [1, NAVY, .03]], true);
+    svg.insert('path', 'g').datum(P.filter(p => p.mtd != null)).attr('fill', areaF).attr('d', d3.area().x(p => x(p.iso)).y0(y(0)).y1(p => y(p.mtd)));
+    svg.append('path').datum(P).attr('fill', 'none').attr('stroke', NAVY).attr('stroke-width', 2).attr('d', line(p => p.m1));
+    svg.append('g').selectAll('circle').data(P.filter(p => p.m1 != null)).join('circle').attr('cx', p => x(p.iso)).attr('cy', p => y(p.m1)).attr('r', 2.6).attr('fill', NAVY);
+    const path = svg.append('path').datum(P).attr('fill', 'none').attr('stroke', RED).attr('stroke-width', 2.8).attr('d', line(p => p.mtd));
     if (!reduced) { const L = path.node().getTotalLength(); path.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(900).attr('stroke-dashoffset', 0); }
     const Q = P.filter(p => p.mtd != null);
     svg.append('g').selectAll('circle').data(Q).join('circle').attr('cx', p => x(p.iso)).attr('cy', p => y(p.mtd)).attr('r', 4).attr('fill', p => p.partial ? '#fff' : RED).attr('stroke', RED).attr('stroke-width', 2);
     svg.append('g').selectAll('text').data(Q).join('text').attr('x', p => x(p.iso)).attr('y', p => y(p.mtd) - 10).attr('text-anchor', 'middle').attr('font-size', 10).attr('font-weight', 700).attr('fill', RED_D).text(p => sh(p.mtd));
     const lg = svg.append('g').attr('transform', `translate(${mg.l},10)`).attr('font-size', 10.5).attr('fill', '#55555c');
-    [['MTD akhir bulan', RED, null], ['M1 (periode sama bln lalu)', GREY, null], ['Target bulan', RED_D, '5 4']].filter((l, i) => i < 2 || hasT).forEach((l, i) => {
+    [['MTD akhir bulan', RED, null], ['M1 (periode sama bln lalu)', NAVY, null], ['Target bulan', '#9aa0b4', '5 4']].filter((l, i) => i < 2 || hasT).forEach((l, i) => {
       const g = lg.append('g').attr('transform', `translate(${[0, 112, 282][i]},0)`); g.append('line').attr('x2', 16).attr('stroke', l[1]).attr('stroke-width', 2.4).attr('stroke-dasharray', l[2]); g.append('text').attr('x', 21).attr('y', 3.5).text(l[0]); });
     const bw = P.length > 1 ? x(P[1].iso) - x(P[0].iso) : 60;
     svg.append('g').selectAll('rect').data(P).join('rect').attr('x', p => x(p.iso) - bw / 2).attr('width', bw).attr('y', mg.t).attr('height', h - mg.t - mg.b).attr('fill', 'transparent')
@@ -124,10 +130,10 @@
     const ext = d3.extent(P.map(p => p.mom).concat([0]).filter(v => v != null)); const pad = Math.max(0.05, (ext[1] - ext[0]) * 0.25);
     const y = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).range([h - mg.b, mg.t]);
     svg.append('line').attr('x1', mg.l).attr('x2', w - mg.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', '#d8d8de').attr('stroke-dasharray', '3 3');
-    svg.append('path').datum(P.filter(p => p.mom != null)).attr('fill', 'none').attr('stroke', RED).attr('stroke-width', 2).attr('d', d3.line().x(p => x(p.iso)).y(p => y(p.mom)));
+    svg.append('path').datum(P.filter(p => p.mom != null)).attr('fill', 'none').attr('stroke', grad(svg, [[0, NAVY], [1, RED]])).attr('stroke-width', 2.2).attr('d', d3.line().x(p => x(p.iso)).y(p => y(p.mom)));
     const g = svg.append('g').selectAll('g').data(P.filter(p => p.mom != null)).join('g').attr('transform', p => `translate(${x(p.iso)},${y(p.mom)})`);
-    g.append('circle').attr('r', 3.5).attr('fill', p => p.mom >= 0 ? OK : BAD);
-    g.append('text').attr('y', p => p.mom >= 0 ? -8 : 14).attr('text-anchor', 'middle').attr('font-size', P.length > 8 ? 8.5 : 10).attr('font-weight', 700).attr('fill', p => p.mom >= 0 ? OK : BAD).text(p => P.length > 8 ? Math.round(p.mom * 100) + '%' : pc(p.mom));
+    g.append('circle').attr('r', 3.8).attr('fill', p => p.mom >= 0 ? NAVY : RED).attr('stroke', '#fff').attr('stroke-width', 1.5);
+    g.append('text').attr('y', p => p.mom >= 0 ? -8 : 14).attr('text-anchor', 'middle').attr('font-size', P.length > 8 ? 8.5 : 10).attr('font-weight', 700).attr('fill', p => p.mom >= 0 ? NAVY : RED).text(p => P.length > 8 ? Math.round(p.mom * 100) + '%' : pc(p.mom));
     svg.append('g').selectAll('text').data(P).join('text').attr('x', p => x(p.iso)).attr('y', h - 4).attr('text-anchor', 'middle').attr('font-size', 9.5).attr('fill', '#8a8a92').text(p => p.lab);
   }
 
@@ -139,11 +145,12 @@
     const rows = SCOPES.concat(['BRANCH AMBON']).map(s => { const t = trip(row(s), m); return { s, v: isSt ? t.mom : t.ach }; });
     const el = $('#barChart'); const { svg, w, h } = svgIn(el, 150); const mg = { t: 6, r: 70, b: 6, l: 104 };
     const yb = d3.scaleBand().domain(rows.map(r => r.s)).range([mg.t, h - mg.b]).padding(0.28);
+    const barF = grad(svg, [[0, NAVY], [1, RED]]);
     const lo = isSt ? Math.min(0, d3.min(rows, r => r.v) || 0) : 0, hi = Math.max(isSt ? 0.05 : 1, d3.max(rows, r => r.v) || 0);
     const x = d3.scaleLinear().domain([lo, hi * 1.05]).range([mg.l, w - mg.r]);
     svg.append('g').selectAll('text').data(rows).join('text').attr('x', mg.l - 8).attr('y', r => yb(r.s) + yb.bandwidth() / 2 + 3.5).attr('text-anchor', 'end').attr('font-size', 10.5).attr('font-weight', r => r.s === S.scope ? 700 : 500).attr('fill', '#333').text(r => scopeName(r.s));
     const b = svg.append('g').selectAll('rect').data(rows).join('rect').attr('y', r => yb(r.s)).attr('height', yb.bandwidth()).attr('rx', 3).attr('x', x(0)).attr('width', 0)
-      .attr('fill', r => { const c = isSt ? (r.v >= 0 ? OK : BAD) : (r.v >= 1 ? OK : r.v >= 0.8 ? WARN : RED); return c; }).attr('opacity', r => r.s === S.scope ? 1 : 0.55);
+      .attr('fill', barF).attr('opacity', r => r.s === S.scope ? 1 : 0.45);
     T(b).attr('x', r => x(Math.min(0, r.v || 0))).attr('width', r => Math.abs(x(r.v || 0) - x(0)));
     svg.append('g').selectAll('text').data(rows).join('text').attr('x', r => x(Math.max(0, r.v || 0)) + 5).attr('y', r => yb(r.s) + yb.bandwidth() / 2 + 3.5).attr('font-size', 10.5).attr('font-weight', 700).attr('fill', '#333').text(r => isSt ? sp(r.v) : pc(r.v));
     if (!isSt) svg.append('line').attr('x1', x(1)).attr('x2', x(1)).attr('y1', mg.t - 2).attr('y2', h - mg.b + 2).attr('stroke', RED_D).attr('stroke-dasharray', '3 3');
@@ -161,15 +168,13 @@
     const y = d3.scaleLinear().domain([0, Math.max(0.5, (d3.max(P, p => p.pen) || 0) * 1.3)]).nice().range([h - mg.b, mg.t]);
     svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', mg.l).attr('x2', w - mg.r).attr('y1', y).attr('y2', y).attr('stroke', '#f0f0f2');
     svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', mg.l - 6).attr('y', d => y(d) + 3).attr('text-anchor', 'end').attr('font-size', 9.5).attr('fill', '#8a8a92').text(d => Math.round(d * 100) + '%');
-    const gid = 'pg' + Math.random().toString(36).slice(2, 7);
-    const gr = svg.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
-    gr.append('stop').attr('offset', '0%').attr('stop-color', RED).attr('stop-opacity', 0.35); gr.append('stop').attr('offset', '100%').attr('stop-color', RED).attr('stop-opacity', 0.02);
+    const fillP = grad(svg, [[0, RED, .38], [.6, '#8E1840', .16], [1, NAVY, .05]], true), lineP = grad(svg, [[0, NAVY], [1, RED]]);
     const Q = P.filter(p => p.pen != null);
-    svg.append('path').datum(Q).attr('fill', `url(#${gid})`).attr('d', d3.area().x(p => x(p.iso)).y0(y(0)).y1(p => y(p.pen)).curve(d3.curveMonotoneX));
-    svg.append('path').datum(Q).attr('fill', 'none').attr('stroke', RED).attr('stroke-width', 2.2).attr('d', d3.line().x(p => x(p.iso)).y(p => y(p.pen)).curve(d3.curveMonotoneX));
+    svg.append('path').datum(Q).attr('fill', fillP).attr('d', d3.area().x(p => x(p.iso)).y0(y(0)).y1(p => y(p.pen)).curve(d3.curveMonotoneX));
+    svg.append('path').datum(Q).attr('fill', 'none').attr('stroke', lineP).attr('stroke-width', 2.6).attr('d', d3.line().x(p => x(p.iso)).y(p => y(p.pen)).curve(d3.curveMonotoneX));
     const g = svg.append('g').selectAll('g').data(Q).join('g').attr('transform', p => `translate(${x(p.iso)},${y(p.pen)})`);
-    g.append('circle').attr('r', 4).attr('fill', '#fff').attr('stroke', RED).attr('stroke-width', 2);
-    g.append('text').attr('y', -9).attr('text-anchor', 'middle').attr('font-size', 10.5).attr('font-weight', 700).attr('fill', RED_D).text(p => pc(p.pen));
+    g.append('circle').attr('r', 4).attr('fill', '#fff').attr('stroke', NAVY).attr('stroke-width', 2);
+    g.append('text').attr('y', -9).attr('text-anchor', 'middle').attr('font-size', 10.5).attr('font-weight', 700).attr('fill', NAVY).text(p => pc(p.pen));
     g.on('mousemove', (ev, p) => showTip(ev, `<div>${p.lab}</div>${n0(p.ost)} dari ${n0(p.pjp)} outlet PJP`)).on('mouseleave', hideTip);
     svg.append('g').selectAll('text').data(P).join('text').attr('x', p => x(p.iso)).attr('y', h - 5).attr('text-anchor', 'middle').attr('font-size', 9.5).attr('fill', '#8a8a92').text(p => p.lab);
   }
@@ -225,16 +230,16 @@
   // ---------- Products (actual vs target)
   function products() {
     const m = M(); const kind = m.kind || 'Redeem'; const isRev = m.u === 'rev';
-    $('#prodTitle').textContent = `Produk fokus ${kind} — ${scopeName(S.scope)} (${isRev ? 'revenue' : 'trx'}, batang = aktual, garis = target)`;
+    $('#prodTitle').textContent = `Produk fokus ${kind} — ${scopeName(S.scope)} (${isRev ? 'revenue' : 'trx'}, batang = aktual, garis hitam = target)`;
     const P = (D.products || []).filter(p => p.kind === kind && p.cluster === S.scope).map(p => ({ n: p.product, a: isRev ? p.rev : p.trx, t: isRev ? p.target_rev : p.target_trx })).sort((a, b) => (b.t || 0) - (a.t || 0));
     const el = $('#prodChart'); const rh = 26, h = P.length * rh + 22; el.style.height = h + 'px'; const { svg, w } = svgIn(el, h); const mg = { t: 4, r: 96, b: 18, l: 110 };
     const y = d3.scaleBand().domain(P.map(p => p.n)).range([mg.t, h - mg.b]).padding(0.3);
     const x = d3.scaleLinear().domain([0, d3.max(P, p => Math.max(p.a || 0, p.t || 0)) || 1]).nice().range([mg.l, w - mg.r]);
     svg.append('g').selectAll('text').data(P).join('text').attr('x', mg.l - 8).attr('y', p => y(p.n) + y.bandwidth() / 2 + 3.5).attr('text-anchor', 'end').attr('font-size', 10.5).attr('fill', '#333').text(p => p.n);
-    svg.append('g').selectAll('rect.bg').data(P).join('rect').attr('x', mg.l).attr('y', p => y(p.n)).attr('height', y.bandwidth()).attr('width', p => x(p.t || 0) - mg.l).attr('fill', '#f4f4f6').attr('rx', 3);
-    const b = svg.append('g').selectAll('rect.v').data(P).join('rect').attr('x', mg.l).attr('y', p => y(p.n)).attr('height', y.bandwidth()).attr('rx', 3).attr('width', 0).attr('fill', p => { const a = p.t ? p.a / p.t : 0; return a >= 1 ? OK : a >= 0.8 ? WARN : RED; });
+    svg.append('g').selectAll('rect.bg').data(P).join('rect').attr('x', mg.l).attr('y', p => y(p.n)).attr('height', y.bandwidth()).attr('width', p => x(p.t || 0) - mg.l).attr('fill', '#eef0f7').attr('rx', 3);
+    const b = svg.append('g').selectAll('rect.v').data(P).join('rect').attr('x', mg.l).attr('y', p => y(p.n)).attr('height', y.bandwidth()).attr('rx', 3).attr('width', 0).attr('fill', grad(svg, [[0, NAVY], [1, RED]]));
     T(b).attr('width', p => x(p.a || 0) - mg.l);
-    svg.append('g').selectAll('line').data(P.filter(p => p.t)).join('line').attr('x1', p => x(p.t)).attr('x2', p => x(p.t)).attr('y1', p => y(p.n) - 3).attr('y2', p => y(p.n) + y.bandwidth() + 3).attr('stroke', RED_D).attr('stroke-width', 2);
+    svg.append('g').selectAll('line').data(P.filter(p => p.t)).join('line').attr('x1', p => x(p.t)).attr('x2', p => x(p.t)).attr('y1', p => y(p.n) - 3).attr('y2', p => y(p.n) + y.bandwidth() + 3).attr('stroke', '#1d1d1f').attr('stroke-width', 2);
     svg.append('g').selectAll('text.v').data(P).join('text').attr('x', p => Math.max(x(p.a || 0), x(p.t || 0)) + 6).attr('y', p => y(p.n) + y.bandwidth() / 2 + 3.5).attr('font-size', 10.5).attr('fill', '#333')
       .html(p => `<tspan font-weight="700">${isRev ? sh(p.a) : n0(p.a)}</tspan><tspan fill="${p.t ? (p.a / p.t >= 1 ? OK : p.a / p.t >= 0.8 ? WARN : BAD) : '#999'}"> ${p.t ? pc(p.a / p.t, 0) : ''}</tspan>`);
     svg.append('g').selectAll('rect.h').data(P).join('rect').attr('x', 0).attr('width', w).attr('y', p => y(p.n)).attr('height', y.bandwidth()).attr('fill', 'transparent')
@@ -249,9 +254,9 @@
     const y = d3.scaleBand().domain(K.map(k => k.kabupaten)).range([mg.t, h - mg.b]).padding(0.3);
     const x = d3.scaleLinear().domain([0, d3.max(K, k => Math.max(k[f + '_mtd'] || 0, k[f + '_m1'] || 0)) || 1]).nice().range([mg.l, w - mg.r]);
     svg.append('g').selectAll('text').data(K).join('text').attr('x', mg.l - 8).attr('y', k => y(k.kabupaten) + y.bandwidth() / 2 + 3.5).attr('text-anchor', 'end').attr('font-size', 10.5).attr('fill', '#333').text(k => k.kabupaten);
-    const b = svg.append('g').selectAll('rect').data(K).join('rect').attr('x', mg.l).attr('y', k => y(k.kabupaten)).attr('height', y.bandwidth()).attr('rx', 3).attr('width', 0).attr('fill', RED).attr('opacity', .85);
+    const b = svg.append('g').selectAll('rect').data(K).join('rect').attr('x', mg.l).attr('y', k => y(k.kabupaten)).attr('height', y.bandwidth()).attr('rx', 3).attr('width', 0).attr('fill', grad(svg, [[0, NAVY], [1, RED]]));
     T(b).attr('width', k => x(k[f + '_mtd'] || 0) - mg.l);
-    svg.append('g').selectAll('line').data(K).join('line').attr('x1', k => x(k[f + '_m1'] || 0)).attr('x2', k => x(k[f + '_m1'] || 0)).attr('y1', k => y(k.kabupaten) - 3).attr('y2', k => y(k.kabupaten) + y.bandwidth() + 3).attr('stroke', '#333').attr('stroke-width', 2);
+    svg.append('g').selectAll('line').data(K).join('line').attr('x1', k => x(k[f + '_m1'] || 0)).attr('x2', k => x(k[f + '_m1'] || 0)).attr('y1', k => y(k.kabupaten) - 3).attr('y2', k => y(k.kabupaten) + y.bandwidth() + 3).attr('stroke', '#1d1d1f').attr('stroke-width', 2.2);
     svg.append('g').selectAll('text.v').data(K).join('text').attr('x', k => Math.max(x(k[f + '_mtd'] || 0), x(k[f + '_m1'] || 0)) + 6).attr('y', k => y(k.kabupaten) + y.bandwidth() / 2 + 3.5).attr('font-size', 10.5)
       .html(k => `<tspan font-weight="700" fill="#333">${f === 'rev' ? sh(k.rev_mtd) : n0(k.trx_mtd)}</tspan><tspan fill="${k[f + '_mom'] >= 0 ? OK : BAD}"> ${sp(k[f + '_mom'])}</tspan>`);
     svg.append('g').selectAll('rect.h').data(K).join('rect').attr('x', 0).attr('width', w).attr('y', k => y(k.kabupaten)).attr('height', y.bandwidth()).attr('fill', 'transparent')

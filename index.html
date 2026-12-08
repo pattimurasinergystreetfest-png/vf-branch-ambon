@@ -2,29 +2,31 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard VF Branch Ambon</title>
 <style>
-:root{--red:#E4002B;--red-d:#B0001F;--red-dd:#7A0016;--red-l:#FDE8EC;--red-ll:#fff5f6;--fg:#1d1d1f;--mut:#707078;--line:#ececef;--bg:#f7f7f9;--ok:#14915a;--warn:#d98200;--bad:#d1001f;--teal:#1aa57a}
+:root{--navy:#1B2A5E;--navy-l:#E8EBF5;--grad:linear-gradient(90deg,#E4002B 0%,#8E1840 50%,#1B2A5E 100%);--red:#E4002B;--red-d:#B0001F;--red-dd:#7A0016;--red-l:#FDE8EC;--red-ll:#fff5f6;--fg:#1d1d1f;--mut:#707078;--line:#ececef;--bg:#f7f7f9;--ok:#14915a;--warn:#d98200;--bad:#d1001f;--teal:#1aa57a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:12px/1.45 "Poppins","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 .wrap{max-width:1360px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:12px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
 .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;margin-right:6px}
-.brand i{width:10px;height:22px;border-radius:3px;background:var(--red)}
+.brand i{width:10px;height:22px;border-radius:3px;background:linear-gradient(180deg,#E4002B,#1B2A5E)}
 .fgrp{display:flex;align-items:center;gap:6px}
 .fgrp>span{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
 .pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px;background:#fafafb}
 .pill button{font:inherit;font-size:11px;font-weight:600;border:0;background:none;color:var(--fg);padding:5px 11px;border-radius:999px;cursor:pointer}
-.pill button[aria-pressed="true"]{background:var(--red);color:#fff;box-shadow:0 2px 6px rgba(228,0,43,.3)}
+.pill button[aria-pressed="true"]{background:var(--grad);color:#fff;box-shadow:0 2px 8px rgba(27,42,94,.3)}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-weight:600;font-size:11px;background:#fff}
-.chip b{color:var(--red)}
+.chip b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .spacer{flex:1}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
-.tabs button{font:inherit;font-size:11px;font-weight:700;letter-spacing:.02em;border:1px solid #f3c2cb;color:var(--red-d);background:#fff;border-radius:999px;padding:6px 13px;cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.tabs button{font:inherit;font-size:11px;font-weight:700;letter-spacing:.02em;border:1px solid #d6d9e8;color:var(--navy);background:#fff;border-radius:999px;padding:6px 13px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(27,42,94,.25)}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 12px 10px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.kpi::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--grad);opacity:.3}
+.kpi.on::before{opacity:1}
 .kpi:hover{box-shadow:0 4px 14px rgba(0,0,0,.06)}
-.kpi.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.kpi.on{border-color:#c9cde0;box-shadow:0 6px 18px rgba(27,42,94,.14);background:linear-gradient(180deg,#fff 60%,#f6f7fc)}
 .kpi .l{font-size:10.5px;color:var(--mut)}
 .kpi .v{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:2px 0 1px;font-variant-numeric:tabular-nums}
 .kpi .d{display:flex;gap:10px;font-size:11px;font-weight:600}
@@ -43,23 +45,24 @@ body{margin:0;background:var(--bg);color:var(--fg);font:12px/1.45 "Poppins","Seg
 .chart{position:relative;width:100%}
 .chart svg{display:block;width:100%}
 svg text{font-family:inherit}
-.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 8px 22px rgba(122,0,22,.16);border-radius:8px;padding:6px 8px;font-size:11px;white-space:nowrap;z-index:9}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy);box-shadow:0 8px 22px rgba(27,42,94,.18);border-radius:8px;padding:6px 8px;font-size:11px;white-space:nowrap;z-index:9}
 .tip div:first-child{font-weight:700}
 .sec-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
 .sec-h .ttl{margin-right:auto}
 select{font:inherit;font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:5px 26px 5px 11px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23E4002B' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;-webkit-appearance:none;cursor:pointer}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}
 .cap{font-weight:700;font-size:11.5px;margin:6px 0 4px;display:flex;align-items:center;gap:6px}
-.cap.g{color:var(--ok)} .cap.r{color:var(--bad)}
+.cap.g{color:var(--navy)} .cap.r{color:var(--red)}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;font-size:11px;font-variant-numeric:tabular-nums}
-th{background:var(--red);color:#fff;font-weight:600;text-align:right;padding:6px 8px;white-space:nowrap}
+thead tr{background:var(--grad)}
+th{background:transparent;color:#fff;font-weight:600;text-align:right;padding:6px 8px;white-space:nowrap}
 th:first-child{border-radius:6px 0 0 6px} th:last-child{border-radius:0 6px 6px 0}
 td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th.l,td.l{text-align:left}
 td.nm{max-width:190px;overflow:hidden;text-overflow:ellipsis}
-tbody tr:hover td{background:var(--red-ll)}
-tr.tot td{font-weight:700;background:var(--red-l)}
+tbody tr:hover td{background:#f4f5fb}
+tr.tot td{font-weight:700;background:linear-gradient(90deg,#FDE8EC,#E8EBF5)}
 td.hl{font-weight:700}
 .note{color:var(--mut);font-size:10.5px;margin:6px 0 0}
 .empty{color:var(--mut);font-size:11.5px;padding:16px;text-align:center;background:#fafafb;border-radius:8px}
@@ -146,7 +149,7 @@ details{font-size:11px;color:var(--mut)} details summary{cursor:pointer}
       <div class="chart" id="prodChart"></div>
     </div>
     <div class="panel">
-      <div class="sec-h"><p class="ttl">Redeem per kabupaten</p><span class="mu">batang = MTD · garis gelap = M1</span></div>
+      <div class="sec-h"><p class="ttl">Redeem per kabupaten</p><span class="mu">batang = MTD · garis hitam = M1</span></div>
       <div class="chart" id="kabChart"></div>
     </div>
   </div>
