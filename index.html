@@ -9,7 +9,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font:12px/1.45 "Poppins","Seg
 .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
 .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;margin-right:6px}
-.brand i{width:10px;height:22px;border-radius:3px;background:linear-gradient(180deg,#E4002B,#1B2A5E)}
+.brand .logo{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 10px;border-radius:8px;background:linear-gradient(135deg,#E4002B,#1B2A5E);color:#fff;font-weight:800;font-size:14px;letter-spacing:.06em}
+.brand small{font-weight:500;color:var(--mut);font-size:11.5px}
 .fgrp{display:flex;align-items:center;gap:6px}
 .fgrp>span{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
 .pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px;background:#fafafb}
@@ -68,16 +69,59 @@ td.hl{font-weight:700}
 .empty{color:var(--mut);font-size:11.5px;padding:16px;text-align:center;background:#fafafb;border-radius:8px}
 details{font-size:11px;color:var(--mut)} details summary{cursor:pointer}
 .foot{text-align:center;color:var(--mut);font-size:10.5px}
+/* ===== TEMA DIGITAL (default) — gelap-neon, gradasi merah → biru ===== */
+body.digital{--grad:linear-gradient(120deg,#FF2D55 0%,#B0187A 45%,#2A6BFF 100%);--fg:#E6EEFF;--mut:#8A9BC2;--line:rgba(0,212,255,.14);--navy:#9FC6FF;--ok:#2BE5A0;--bad:#FF4D6D;--warn:#FFB547;--red:#FF2D55;color:#E6EEFF;
+background:radial-gradient(1100px 600px at 5% -10%,rgba(255,45,85,.20),transparent 60%),radial-gradient(1000px 650px at 105% 5%,rgba(42,107,255,.24),transparent 60%),linear-gradient(rgba(0,212,255,.04) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(0,212,255,.04) 1px,transparent 1px) 0 0/28px 28px,#070C1A;background-attachment:fixed}
+body.digital .panel{background:rgba(12,20,42,.78);border:1px solid rgba(0,212,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+body.digital .topbar{background:linear-gradient(120deg,rgba(255,45,85,.28),rgba(42,107,255,.28)),rgba(9,15,32,.9);border:1px solid rgba(0,212,255,.32);box-shadow:0 0 26px rgba(0,212,255,.16),inset 0 -2px 0 rgba(255,45,85,.7)}
+body.digital .brand .logo{background:transparent;color:#00E0FF;border:1px solid #00E0FF;box-shadow:0 0 12px rgba(0,224,255,.6),inset 0 0 8px rgba(0,224,255,.3);font-family:Orbitron,Poppins,sans-serif}
+body.digital .brand b{font-family:Orbitron,Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:15px;text-shadow:0 0 10px rgba(0,224,255,.5)}
+body.digital .brand small{color:#9FC6FF}
+body.digital .fgrp>span{color:#7FD8FF}
+body.digital .pill{background:rgba(0,0,0,.25);border-color:rgba(0,212,255,.4)}
+body.digital .pill button{color:#E6EEFF}
+body.digital .pill button[aria-pressed="true"]{background:#00E0FF;color:#061024;box-shadow:0 0 12px rgba(0,224,255,.6)}
+body.digital .chip{background:rgba(0,0,0,.25);border-color:rgba(0,212,255,.4);color:#E6EEFF;font-family:"JetBrains Mono",ui-monospace,monospace}
+body.digital .chip b{background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff;text-shadow:0 0 8px rgba(0,224,255,.5)}
+body.digital select{background-color:#0D1630;color:#E6EEFF;border:1px solid rgba(0,212,255,.32)}
+body.digital .tabs button{background:rgba(12,20,42,.75);color:#9FC6FF;border-color:rgba(0,212,255,.25)}
+body.digital .tabs button:hover{border-color:#00E0FF;box-shadow:0 0 8px rgba(0,224,255,.35)}
+body.digital .tabs button[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(255,45,85,.5)}
+body.digital .kpi{background:rgba(12,20,42,.78);border:1px solid rgba(0,212,255,.16)}
+body.digital .kpi::before{height:2px;opacity:1;box-shadow:0 0 12px #FF2D55}
+body.digital .kpi .l{text-transform:uppercase;letter-spacing:.06em;font-size:10px;color:#7FA3D6}
+body.digital .kpi .v{color:#fff;font-family:Orbitron,Poppins,sans-serif;font-size:22px;letter-spacing:.02em;text-shadow:0 0 14px rgba(0,212,255,.5)}
+body.digital .kpi .d{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px}
+body.digital .kpi.on{background:linear-gradient(140deg,rgba(255,45,85,.38),rgba(42,107,255,.38)),rgba(12,20,42,.92);border:1px solid rgba(255,45,85,.65);box-shadow:0 0 22px rgba(255,45,85,.35),inset 0 0 18px rgba(42,107,255,.25)}
+body.digital .kpi.on .v{text-shadow:0 0 16px rgba(255,45,85,.7)}
+body.digital .ttl{color:#CFE3FF;text-transform:uppercase;letter-spacing:.08em;font-size:12px;border-left:3px solid #FF2D55;padding-left:9px;text-shadow:0 0 8px rgba(0,212,255,.35)}
+body.digital .sub,body.digital .note,body.digital .mu,body.digital .trio small{color:#8A9BC2}
+body.digital .trio b{color:#fff;font-family:"JetBrains Mono",ui-monospace,monospace}
+body.digital .big{color:#fff;font-family:Orbitron,Poppins,sans-serif;font-size:24px;text-shadow:0 0 12px rgba(0,212,255,.45)}
+body.digital .up{color:#2BE5A0}body.digital .dn{color:#FF4D6D}body.digital .wa{color:#FFB547}
+body.digital .tip{background:#0B1430;color:#E6EEFF;border-color:rgba(0,212,255,.35);border-top-color:#FF2D55;box-shadow:0 0 18px rgba(0,212,255,.25)}
+body.digital table{color:#E6EEFF}
+body.digital th{text-shadow:0 0 6px rgba(0,0,0,.3)}
+body.digital td{border-bottom-color:rgba(0,212,255,.08);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px}
+body.digital td.l{font-family:Poppins,sans-serif;font-size:11px}
+body.digital tbody tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+body.digital tbody tr:hover td{background:rgba(0,212,255,.08)}
+body.digital tr.tot td{background:linear-gradient(90deg,rgba(255,45,85,.18),rgba(42,107,255,.18))!important;color:#fff}
+body.digital .cap.g{color:#7FD8FF}body.digital .cap.r{color:#FF6B88}
+body.digital .empty{background:rgba(0,212,255,.05);color:#8A9BC2}
+body.digital details summary{color:#9FC6FF}
+body.digital .foot{color:#8A9BC2}
 @media (max-width:1000px){.main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.right{grid-template-columns:1fr}.wrap{padding:10px 8px 30px}.kpi .v{font-size:20px}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="data.js"></script>
 <script src="history.js"></script>
 </head><body>
 <div class="wrap">
   <div class="panel topbar">
-    <div class="brand"><i></i>VF Branch Ambon · Inject &amp; Redeem PV</div>
+    <div class="brand"><span class="logo">VF</span><b>Branch Ambon</b><small>Inject &amp; Redeem PV</small></div>
     <div class="fgrp"><span>Wilayah</span>
       <div class="pill" id="scopeSeg">
         <button data-v="BRANCH AMBON" aria-pressed="true">Branch Ambon</button>
@@ -85,6 +129,9 @@ details{font-size:11px;color:var(--mut)} details summary{cursor:pointer}
         <button data-v="KEPULAUAN TUAL" aria-pressed="false">Kep. Tual</button>
         <button data-v="SERAM BARAT BURU" aria-pressed="false">Seram Barat Buru</button>
       </div>
+    </div>
+    <div class="fgrp"><span>Tema</span>
+      <div class="pill" id="theme"><button data-th="digital" aria-pressed="true">Digital</button><button data-th="classic" aria-pressed="false">Klasik</button></div>
     </div>
     <div class="spacer"></div>
     <div class="chip">Bulan <b id="month">—</b></div>
